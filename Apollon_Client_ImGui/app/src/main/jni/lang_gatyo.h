@@ -1014,6 +1014,8 @@
 // propias del Chat.
 #define GATYO_EXTRA_STRINGS(X) \
 	X(TabPlus999,          "+999 Aura", "+999 Aura") \
+	X(TabTrAuraX,          "TR Aura X", "TR Aura X") \
+	X(TipP9Rotation,       "Silent solo cambia lo que recibe el servidor; desde Strafe también giran tu cabeza y tu cuerpo. AirHvH Pro, Adaptive, Apex, Spectre y Aegis predicen el movimiento del rival.", "Silent only changes what the server receives; from Strafe on your head and body turn too. AirHvH Pro, Adaptive, Apex, Spectre and Aegis predict the target's movement.") \
 	X(TipP9Rotation,       "Silent solo cambia lo que recibe el servidor; desde Strafe también giran tu cabeza y tu cuerpo. AirHvH Pro, Adaptive, Apex, Spectre y Aegis predicen el movimiento del rival.", "Silent only changes what the server receives; from Strafe on your head and body turn too. AirHvH Pro, Adaptive, Apex, Spectre and Aegis predict the target's movement.") \
 	X(TipP9VertOffset,     "Solo lo usa AirHvH Pro: sube o baja el punto al que apunta.", "Only AirHvH Pro uses it: raises or lowers the aim point.") \
 	X(AuraSwitch,          "Cambio de arma", "Weapon switch") \
@@ -1480,6 +1482,7 @@ enum ModuleFlags {
 	X(autoObsidian,       PAGE_BUILDING, MF_LIST,            "AutoObsidian", "AutoObsidian", "Arma una plataforma de obsidiana bajo el rival más cercano (o bajo vos).", "Builds an obsidian platform under the closest target (or under you).") \
 	X(basePlace,          PAGE_BUILDING, MF_LIST,            "BasePlace", "BasePlace", "Aplana bajo el rival con obsidiana o el bloque de la mano; con Soporte agrega vigas.", "Flattens under the target with obsidian or your held block; Support adds beams.") \
 	X(kaPlus,             PAGE_COMBAT,   MF_LIST,            "KillAura+", "KillAura+", "KillAura de la suite cpvp: espada, espada silenciosa o la mejor arma en cada golpe, rotación al pegar o siempre, y coordinado con CrystalAura.", "The cpvp suite KillAura: sword, silent sword or the best weapon per hit, rotation on hit or always, coordinated with CrystalAura.") \
+	X(traurax,            PAGE_COMBAT,   MF_LIST,            "TR Aura X", "TR Aura X", "Puerto de TR Aura X con motor de rotación de 17 modos, renderizado de anillos y predicción Anubis/Aegis.", "TR Aura X port with 17 rotation modes, ring rendering and Anubis/Aegis prediction.") \
 	X(crystalAura,        PAGE_COMBAT,   MF_LIST,            "CrystalAura", "CrystalAura", "Coloca y rompe cristales por anillos alrededor del rival, con terreno de obsidiana, ID Predict y coordinado con KillAura+.", "Places and breaks crystals in rings around the target, with obsidian terrain, ID Predict and coordination with KillAura+.") \
 	X(pistonAura,         PAGE_COMBAT,   MF_LIST,            "PistonAuraBlock", "PistonAuraBlock", "Empuja al rival con un pistón activado: bloque de netherite junto a él, pistón detrás y redstone.", "Pushes the target with a powered piston: a netherite block next to them, the piston behind and redstone.") \
 	X(pistonCrystal,      PAGE_COMBAT,   MF_LIST,            "PistonCrystal", "PistonCrystal", "Pone un cristal sobre el surround del rival y lo mete en su celda con un pistón; después lo rompe.", "Places a crystal on the target's surround and pushes it into their cell with a piston, then breaks it.") \

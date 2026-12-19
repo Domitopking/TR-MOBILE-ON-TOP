@@ -99,6 +99,9 @@ int p9TargetMode = 0, p9Interval = 0, p9Multiplier = 1, p9RotationMode = 0, p9Sw
 float p9Range = 2.0f, p9VertOffset = 0.3f;
 float p9TvColor[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 
+// TR Aura X (puerto de Gatyo)
+bool traurax = false;
+
 // AutoHotbar: un item por entrada (AutoHotbarItem) y su slot (1..9)
 bool autoHotbar = false;
 int autoHotbarDelay = 1;      // ticks entre cambios

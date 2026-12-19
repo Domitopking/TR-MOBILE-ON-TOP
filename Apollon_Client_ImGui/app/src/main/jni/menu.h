@@ -463,6 +463,10 @@ void DrawPanelPage(int page) {
                                                 DrawGatoAuraXTab();
                                                 ImGui::EndTabItem();
                                         }
+                                        if (ImGui::BeginTabItem(TL(S_TabTrAuraX))) {
+                                                MsDraw(MOD_traurax, calcResX * 300);
+                                                ImGui::EndTabItem();
+                                        }
                                         if (ImGui::BeginTabItem(TL(S_TabPlus999))) {
                                                 DrawPlus999AuraTab();
                                                 ImGui::EndTabItem();

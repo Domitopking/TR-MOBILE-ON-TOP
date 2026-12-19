@@ -118,6 +118,7 @@ NoCaveVignette
 #include "render_extras.h"
 #include "fly_gatyo.h"
 #include "gatoaurax_gatyo.h"
+#include "traurax_gatyo.h"
 #include "offhand_gatyo.h"
 // Suite de cristales: logica compartida y modulos de combate. Los render del
 // mundo de chams viven despues de worldrender_gatyo.h.
@@ -1126,6 +1127,8 @@ void *NormalTick(LocalPlayer *thiz) {
     }
 	KillAuraSwitchAfter(thiz);
 	GatoAuraXOnNormalTick(thiz, myLevel, myGameMode, myBlockSource);
+	TrAuraXOnNormalTick(thiz, myLevel, myGameMode, myBlockSource);
+	TrAuraXApplyLocalRotation(thiz);
 	Plus999AuraOnNormalTick(thiz, myLevel, myGameMode, myBlockSource);
 	// Suite de cristales: el toque del usuario solo registra la intencion en
 	// el puente de useItemOn; aqui es donde realmente se coloca y se rompe.
@@ -1182,6 +1185,7 @@ void *PlayerAuthInputPacket(void *a1, void *a2) {
 			}
 		}
 		GatoAuraXSpoofPacket(a1);
+		TrAuraXSpoofPacket(a1);
 		CpvpAurasSpoofPacket(a1);
 		Plus999AuraSpoofPacket(a1);
 		}
