@@ -436,18 +436,18 @@ std::vector<std::string> quickCommands = {"/spawn"};
 // vidrio liquido, cuadrada sin el (como eran antes).
 enum ScreenButtonShape { SB_SHAPE_AUTO, SB_SHAPE_PILL, SB_SHAPE_ROUNDED, SB_SHAPE_SQUARE, SB_SHAPE_CIRCLE, SB_SHAPE_COUNT };
 struct ScreenButton {
-	std::string module;  // clave del modulo (kModules[i].key), una accion ("!fly_up", "!fly_down") o "!cmd " + comando rapido
-	float x = 0.0f, y = 0.0f;
-	// Estilo propio (opcional): con los valores por defecto se ve como antes.
-	std::string label;          // texto propio; vacio = nombre del modulo, accion o comando
-	float scale = 1.0f;         // se multiplica por screenButtonScale
-	float opacity = 1.0f;       // se multiplica por screenButtonOpacity
-	int shape = SB_SHAPE_AUTO;
-	bool customColor = false;   // color propio en vez del acento del tema
-	float color[3] = {168 / 255.f, 85 / 255.f, 247 / 255.f};
-	bool DefaultStyle() const {
-		return label.empty() && scale == 1.0f && opacity == 1.0f && shape == SB_SHAPE_AUTO && !customColor;
-	}
+        std::string module;  // clave del modulo (kModules[i].key), una accion ("!fly_up", "!fly_down") o "!cmd " + comando rapido
+        float x = 0.0f, y = 0.0f;
+        // Estilo propio (opcional): con los valores por defecto se ve como antes.
+        std::string label;          // texto propio; vacio = nombre del modulo, accion o comando
+        float scale = 1.0f;         // se multiplica por screenButtonScale
+        float opacity = 1.0f;       // se multiplica por screenButtonOpacity
+        int shape = SB_SHAPE_AUTO;
+        bool customColor = false;   // color propio en vez del acento del tema
+        float color[3] = {168 / 255.f, 85 / 255.f, 247 / 255.f};
+        bool DefaultStyle() const {
+                return label.empty() && scale == 1.0f && opacity == 1.0f && shape == SB_SHAPE_AUTO && !customColor;
+        }
 };
 std::vector<ScreenButton> screenButtons;
 float screenButtonScale = 1.0f, screenButtonOpacity = 0.85f;
@@ -601,6 +601,7 @@ bool cdShowDesc = true;         // descripcion debajo del nombre de cada modulo
 float cdX = -1, cdY = -1;       // -1: centrada
 float cgWidthScale = 1.0f;      // ancho de ventanas: 1x = justo para los nombres
 float cgBubbleX = -1, cgBubbleY = -1;
+float panelIconX = -1, panelIconY = -1;   // icono flotante del modo Panel (-1 = posicion por defecto)
 float cgTextScale = 1.0f;       // tamaño del texto dentro de las ventanas
 float cgRowScale = 1.0f;        // alto de las filas de modulos
 int cgHeaderStyle = 0;          // 0 vidrio, 1 acento, 2 degradado
@@ -676,9 +677,9 @@ int logSpotMinutes = 5;
 float logSpotColor[3] = {255 / 255.f, 70 / 255.f, 90 / 255.f};
 bool waypoints = false, waypointDistance = true;
 struct Waypoint {
-	std::string name;
-	float x, y, z;
-	float color[3];
+        std::string name;
+        float x, y, z;
+        float color[3];
 };
 std::vector<Waypoint> waypointList;
 std::string waypointNameDraft;  // nombre para el proximo punto; lo escribe el dialogo de texto
@@ -741,39 +742,39 @@ float playerDeathPosY = 0;
 float playerDeathPosZ = 0;
 
 enum GatyoPage {
-	PAGE_MOVEMENT, PAGE_COMBAT, PAGE_BUILDING, PAGE_PLAYERS, PAGE_VISUALS, PAGE_HUD,
-	PAGE_APPEARANCE, PAGE_KEYBINDS, PAGE_OTHER, PAGE_CONFIG, PAGE_INFO, PAGE_COUNT
+        PAGE_MOVEMENT, PAGE_COMBAT, PAGE_BUILDING, PAGE_PLAYERS, PAGE_VISUALS, PAGE_HUD,
+        PAGE_APPEARANCE, PAGE_KEYBINDS, PAGE_OTHER, PAGE_CONFIG, PAGE_INFO, PAGE_COUNT
 };
 int pageId = PAGE_INFO;
 
 struct PlayerStruct {
-	std::string nickname;
-	std::string nameTag;
+        std::string nickname;
+        std::string nameTag;
     vec3_t position;
-	vec2_t hitBox;
-	int health;
-	int hurtTime;
-	int platform;
+        vec2_t hitBox;
+        int health;
+        int hurtTime;
+        int platform;
     bool isProtected;
-	bool isFriend;
-	bool isBot;
-	int pops = 0;  // totems desde su ultima muerte (PopCounter)
-	float yaw = 0.0f;  // hacia donde mira (fantasma de los Charms)
+        bool isFriend;
+        bool isBot;
+        int pops = 0;  // totems desde su ultima muerte (PopCounter)
+        float yaw = 0.0f;  // hacia donde mira (fantasma de los Charms)
 };
 
 struct XrayOres {
     std::string oreName;
     vec3_ti orePos;
-	vec3_t orePosFloat;
+        vec3_t orePosFloat;
     ImU32 oreColor;
 };
 
 // Entidades que no son jugadores (perlas, cristales, mobs) para los visuales.
 struct EntityStruct {
-	uintptr_t id;  // direccion del actor: solo sirve para seguirlo entre ticks, nunca se desreferencia
-	int typeId;
-	vec3_t position;
-	vec2_t hitBox;
+        uintptr_t id;  // direccion del actor: solo sirve para seguirlo entre ticks, nunca se desreferencia
+        int typeId;
+        vec3_t position;
+        vec2_t hitBox;
 };
 
 // Lo que ve el hilo del juego, copiado para el overlay. ImGui corre en otro
@@ -781,12 +782,12 @@ struct EntityStruct {
 // final de NormalTick con g_worldMutex tomado y el overlay la copia una vez
 // por frame a g_world. El render nunca toca punteros del juego.
 struct WorldSnapshot {
-	std::vector<PlayerStruct> players;
-	std::vector<XrayOres> ores;
-	std::vector<EntityStruct> entities;
-	std::vector<EntityStruct> crystals;  // CrystalChams: cristales a la vista
-	int nearCount = 0;
-	int friendCount = 0;
+        std::vector<PlayerStruct> players;
+        std::vector<XrayOres> ores;
+        std::vector<EntityStruct> entities;
+        std::vector<EntityStruct> crystals;  // CrystalChams: cristales a la vista
+        int nearCount = 0;
+        int friendCount = 0;
 };
 std::mutex g_worldMutex;
 std::mutex g_oreMutex;  // renderOresESP: lo llenan los hilos que arman los chunks
@@ -898,17 +899,17 @@ bool writeFile(const std::string& filename, const std::string& content) {
     return ok;
 }
 
-const int kConfigVersion = 29;
+const int kConfigVersion = 30;
 
 static json colorToJson(const float* c) {
-	return json::array({c[0], c[1], c[2]});
+        return json::array({c[0], c[1], c[2]});
 }
 
 static void colorFromJson(const char* key, float* c) {
-	if (!cfg.contains(key) || !cfg[key].is_array() || cfg[key].size() != 3) return;
-	for (int i = 0; i < 3; i++) {
-		if (cfg[key][i].is_number()) c[i] = ImClamp(cfg[key][i].get<float>(), 0.0f, 1.0f);
-	}
+        if (!cfg.contains(key) || !cfg[key].is_array() || cfg[key].size() != 3) return;
+        for (int i = 0; i < 3; i++) {
+                if (cfg[key][i].is_number()) c[i] = ImClamp(cfg[key][i].get<float>(), 0.0f, 1.0f);
+        }
 }
 
 // Ajustes de las tablas de modsettings_gatyo.h (se define despues).
@@ -917,329 +918,331 @@ void MsLoadAll(const json& c);
 
 // Vuelca todas las variables a `cfg` sin escribir a disco.
 void storeConfig() {
-	cfg["uiLang"] = uiLang;
-	cfg["uiTheme"] = uiTheme;
-	cfg["uiAccent"] = colorToJson(uiAccent);
-	cfg["uiManualBg"] = colorToJson(uiManualBg);
-	cfg["uiManualPanel"] = colorToJson(uiManualPanel);
-	cfg["uiManualBorder"] = colorToJson(uiManualBorder);
-	cfg["uiManualText"] = colorToJson(uiManualText);
-	cfg["uiManualMuted"] = colorToJson(uiManualMuted);
-	cfg["uiManualSecondary"] = colorToJson(uiManualSecondary);
-	cfg["uiManualOff"] = colorToJson(uiManualOff);
-	cfg["uiLiquidGlass"] = uiLiquidGlass;
-	cfg["uiLiquidStyle"] = uiLiquidStyle;
-	cfg["uiLiquidElasticity"] = uiLiquidElasticity;
-	cfg["uiLiquidShadow"] = uiLiquidShadow;
-	cfg["uiLiquidLightAngle"] = uiLiquidLightAngle;
-	cfg["uiLiquidRefractText"] = uiLiquidRefractText;
-	cfg["uiLiquidQuality"] = uiLiquidQuality;
-	cfg["uiLiquidRefraction"] = uiLiquidRefraction;
-	cfg["uiLiquidBevel"] = uiLiquidBevel;
-	cfg["uiLiquidDispersion"] = uiLiquidDispersion;
-	cfg["uiLiquidRim"] = uiLiquidRim;
-	cfg["uiLiquidTint"] = uiLiquidTint;
-	cfg["uiLiquidVibrancy"] = uiLiquidVibrancy;
-	cfg["uiLiquidContrast"] = uiLiquidContrast;
-	cfg["uiLiquidMagnify"] = uiLiquidMagnify;
-	cfg["uiLiquidFusion"] = uiLiquidFusion;
-	cfg["uiLiquidMouseLight"] = uiLiquidMouseLight;
-	cfg["uiLiquidHud"] = uiLiquidHud;
-	cfg["uiLiquidCurvature"] = uiLiquidCurvature;
-	cfg["uiLiquidBackgroundCurvature"] = uiLiquidBackgroundCurvature;
-	cfg["uiLiquidOpacity"] = uiLiquidOpacity;
-	cfg["uiLiquidBrightness"] = uiLiquidBrightness;
-	cfg["uiLiquidBlurScale"] = uiLiquidBlurScale;
-	cfg["uiLiquidControlRadius"] = uiLiquidControlRadius;
-	cfg["uiLiquidSurfaceRadius"] = uiLiquidSurfaceRadius;
-	cfg["uiLiquidCustomTint"] = uiLiquidCustomTint;
-	cfg["uiLiquidBackground"] = uiLiquidBackground;
-	cfg["uiLiquidBackgroundLinked"] = uiLiquidBackgroundLinked;
-	cfg["uiLiquidBackgroundStyle"] = uiLiquidBackgroundStyle;
-	cfg["uiLiquidBackgroundOpacity"] = uiLiquidBackgroundOpacity;
-	cfg["uiLiquidBackgroundRefraction"] = uiLiquidBackgroundRefraction;
-	cfg["uiLiquidBackgroundBevel"] = uiLiquidBackgroundBevel;
-	cfg["uiLiquidBackgroundDispersion"] = uiLiquidBackgroundDispersion;
-	cfg["uiLiquidBackgroundRim"] = uiLiquidBackgroundRim;
-	cfg["uiLiquidBackgroundTint"] = uiLiquidBackgroundTint;
-	cfg["uiLiquidBackgroundVibrancy"] = uiLiquidBackgroundVibrancy;
-	cfg["uiLiquidBackgroundContrast"] = uiLiquidBackgroundContrast;
-	cfg["uiLiquidBackgroundMagnify"] = uiLiquidBackgroundMagnify;
-	cfg["uiLiquidBackgroundBrightness"] = uiLiquidBackgroundBrightness;
-	cfg["uiLiquidBackgroundBlur"] = uiLiquidBackgroundBlur;
-	cfg["uiLiquidBackgroundRadius"] = uiLiquidBackgroundRadius;
-	cfg["uiLiquidBackgroundCustomTint"] = uiLiquidBackgroundCustomTint;
-	cfg["uiLiquidTintColor"] = colorToJson(uiLiquidTintColor);
-	cfg["uiLiquidBackgroundTintColor"] = colorToJson(uiLiquidBackgroundTintColor);
-	cfg["uiGlassOpacity"] = uiGlassOpacity;
-	cfg["uiGlassBlur"] = uiGlassBlur;
-	cfg["uiScale"] = uiScale;
-	cfg["uiAnimations"] = uiAnimations;
-	cfg["uiAnimSpeed"] = uiAnimSpeed;
-	cfg["uiBgStyle"] = uiBgStyle;
-	cfg["uiBgDotsDensity"] = uiBgDotsDensity;
-	cfg["uiBgIntensity"] = uiBgIntensity;
-	cfg["uiLayout"] = uiLayout;
-	cfg["cdWinScale"] = cdWinScale;
-	cfg["cdOpacity"] = cdOpacity;
-	cfg["cdColorMode"] = cdColorMode;
-	cfg["cdColumns"] = cdColumns;
-	cfg["cdShowDesc"] = cdShowDesc;
-	cfg["cdX"] = cdX;
-	cfg["cdY"] = cdY;
-	cfg["cgWidthScale"] = cgWidthScale;
-	cfg["cgBubbleX"] = cgBubbleX;
-	cfg["cgBubbleY"] = cgBubbleY;
-	cfg["cgTextScale"] = cgTextScale;
-	cfg["cgRowScale"] = cgRowScale;
-	cfg["cgHeaderStyle"] = cgHeaderStyle;
-	cfg["cgBackdropDim"] = cgBackdropDim;
-	{
-		json windows = json::array();
-		for (int i = 0; i < 11; i++) windows.push_back(json::array({cgWindowX[i], cgWindowY[i], cgWindowCollapsed[i]}));
-		cfg["cgWindows"] = windows;
-	}
-	cfg["uiBgImage"] = uiBgImage;
-	cfg["uiBgImageOpacity"] = uiBgImageOpacity;
-	cfg["uiBgVideo"] = uiBgVideo;
-	cfg["uiBgVideoOpacity"] = uiBgVideoOpacity;
-	cfg["uiBgVideoVolume"] = uiBgVideoVolume;
-	cfg["uiTooltips"] = uiTooltips;
-	cfg["uiSkipIntro"] = uiSkipIntro;
-	cfg["uiDiscordShown"] = uiDiscordShown;
-	cfg["uiFavorites"] = uiFavorites;
-	cfg["notifEnabled"] = notifEnabled;
-	cfg["telemetry"] = telemetry;
-	cfg["notifDuration"] = notifDuration;
-	cfg["notifPosition"] = notifPosition;
-	cfg["watermarkStyle"] = watermarkStyle;
-	cfg["watermarkVersion"] = watermarkVersion;
-	cfg["hudWatermarkX"] = hudWatermarkX;
-	cfg["hudWatermarkY"] = hudWatermarkY;
-	cfg["hudCoordsDecimals"] = hudCoordsDecimals;
-	cfg["hudFpsGraph"] = hudFpsGraph;
-	cfg["hudFpsGraphX"] = hudFpsGraphX;
-	cfg["hudFpsGraphY"] = hudFpsGraphY;
-	cfg["hudFpsGraphSeconds"] = hudFpsGraphSeconds;
-	cfg["hudArrayList"] = hudArrayList;
-	cfg["hudArrayListX"] = hudArrayListX;
-	cfg["hudArrayListY"] = hudArrayListY;
-	cfg["visualColorMode"] = visualColorMode;
-	cfg["flowColorA"] = colorToJson(flowColorA);
-	cfg["flowColorB"] = colorToJson(flowColorB);
-	cfg["flowSpeed"] = flowSpeed;
-	cfg["espBoxStyle"] = espBoxStyle;
-	cfg["espThickness"] = espThickness;
-	cfg["espOpacity"] = espOpacity;
-	cfg["espDistanceScale"] = espDistanceScale;
-	cfg["espHealthGradient"] = espHealthGradient;
-	cfg["espPaletteColor"] = espPaletteColor;
-	cfg["tracerThickness"] = tracerThickness;
-	cfg["tracerGradient"] = tracerGradient;
-	cfg["dmgSize"] = dmgSize;
-	cfg["dmgDuration"] = dmgDuration;
-	cfg["dmgColorMode"] = dmgColorMode;
-	cfg["dmgColor"] = colorToJson(dmgColor);
-	cfg["targetHud"] = targetHud;
-	cfg["targetHudCompare"] = targetHudCompare;
-	cfg["targetHudTotems"] = targetHudTotems;
-	cfg["targetHudFollow"] = targetHudFollow;
-	cfg["targetHudRange"] = targetHudRange;
-	cfg["hudTargetX"] = hudTargetX;
-	cfg["hudTargetY"] = hudTargetY;
-	cfg["itemCounter"] = itemCounter;
-	cfg["itemCounterVertical"] = itemCounterVertical;
-	cfg["itemCounterHideZero"] = itemCounterHideZero;
-	cfg["hudItemsX"] = hudItemsX;
-	cfg["hudItemsY"] = hudItemsY;
-	cfg["espPops"] = espPops;
-	cfg["pearlTracker"] = pearlTracker;
-	cfg["pearlPredict"] = pearlPredict;
-	cfg["pearlOwner"] = pearlOwner;
-	cfg["pearlColor"] = colorToJson(pearlColor);
-	cfg["logSpot"] = logSpot;
-	cfg["logSpotNotify"] = logSpotNotify;
-	cfg["logSpotMinutes"] = logSpotMinutes;
-	cfg["logSpotColor"] = colorToJson(logSpotColor);
-	cfg["waypoints"] = waypoints;
-	cfg["waypointDistance"] = waypointDistance;
-	{
-		json list = json::array();
-		for (const Waypoint& w : waypointList) list.push_back(json::array({w.name, w.x, w.y, w.z, w.color[0], w.color[1], w.color[2]}));
-		cfg["waypointList"] = list;
-	}
-	cfg["hudInfo"] = hudInfo;
-	cfg["hudInfoDirection"] = hudInfoDirection;
-	cfg["hudInfoBps"] = hudInfoBps;
-	cfg["hudInfoX"] = hudInfoX;
-	cfg["hudInfoY"] = hudInfoY;
-	cfg["sessionHud"] = sessionHud;
-	cfg["hudSessionX"] = hudSessionX;
-	cfg["hudSessionY"] = hudSessionY;
-	cfg["chunkBorders"] = chunkBorders;
-	cfg["screenTint"] = screenTint;
-	cfg["screenTintColor"] = json::array({screenTintColor[0], screenTintColor[1], screenTintColor[2], screenTintColor[3]});
-	cfg["customText"] = customText;
-	cfg["customTextValue"] = customTextValue;
-	cfg["customTextSize"] = customTextSize;
-	cfg["hudTextX"] = hudTextX;
-	cfg["hudTextY"] = hudTextY;
-	cfg["hudImage"] = hudImage;
-	cfg["hudImageScale"] = hudImageScale;
-	cfg["hudImageOpacity"] = hudImageOpacity;
-	cfg["hudImageX"] = hudImageX;
-	cfg["hudImageY"] = hudImageY;
-	cfg["holeEsp"] = holeEsp;
-	cfg["holeEspFill"] = holeEspFill;
-	cfg["holeEspOutline"] = holeEspOutline;
-	cfg["holeEspRadiusH"] = holeEspRadiusH;
-	cfg["holeEspRadiusV"] = holeEspRadiusV;
-	cfg["holeEspDistance"] = holeEspDistance;
-	cfg["holeEspHeight"] = holeEspHeight;
-	cfg["holeEspOpacity"] = holeEspOpacity;
-	cfg["holeBedrockColor"] = colorToJson(holeBedrockColor);
-	cfg["holeObsidianColor"] = colorToJson(holeObsidianColor);
-	cfg["holeMixedColor"] = colorToJson(holeMixedColor);
-	cfg["allEsp"] = allEsp;
-	cfg["allEspPlayers"] = allEspPlayers;
-	cfg["allEspMobs"] = allEspMobs;
-	cfg["allEspItems"] = allEspItems;
-	cfg["allEspXp"] = allEspXp;
-	cfg["allEspCrystals"] = allEspCrystals;
-	cfg["allEspTnt"] = allEspTnt;
-	cfg["allEspBoats"] = allEspBoats;
-	cfg["allEspMinecarts"] = allEspMinecarts;
-	cfg["allEspMode"] = allEspMode;
-	cfg["allEspRadius"] = allEspRadius;
-	cfg["allEspYRange"] = allEspYRange;
-	cfg["allEspBudget"] = allEspBudget;
-	cfg["allEspMaxBoxes"] = allEspMaxBoxes;
-	cfg["allEspOpacity"] = allEspOpacity;
-	cfg["noRender"] = noRender;
-	cfg["noRenderEntities"] = noRenderEntities;
-	cfg["noRenderBlockEntities"] = noRenderBlockEntities;
-	cfg["noRenderParticles"] = noRenderParticles;
-	cfg["noRenderWeather"] = noRenderWeather;
-	{
-		std::lock_guard<std::mutex> lock(g_textMutex);
-		cfg["allEspSelected"] = allEspSelected;
-		cfg["allEspCustom"] = allEspCustom;
-	}
+        cfg["uiLang"] = uiLang;
+        cfg["uiTheme"] = uiTheme;
+        cfg["uiAccent"] = colorToJson(uiAccent);
+        cfg["uiManualBg"] = colorToJson(uiManualBg);
+        cfg["uiManualPanel"] = colorToJson(uiManualPanel);
+        cfg["uiManualBorder"] = colorToJson(uiManualBorder);
+        cfg["uiManualText"] = colorToJson(uiManualText);
+        cfg["uiManualMuted"] = colorToJson(uiManualMuted);
+        cfg["uiManualSecondary"] = colorToJson(uiManualSecondary);
+        cfg["uiManualOff"] = colorToJson(uiManualOff);
+        cfg["uiLiquidGlass"] = uiLiquidGlass;
+        cfg["uiLiquidStyle"] = uiLiquidStyle;
+        cfg["uiLiquidElasticity"] = uiLiquidElasticity;
+        cfg["uiLiquidShadow"] = uiLiquidShadow;
+        cfg["uiLiquidLightAngle"] = uiLiquidLightAngle;
+        cfg["uiLiquidRefractText"] = uiLiquidRefractText;
+        cfg["uiLiquidQuality"] = uiLiquidQuality;
+        cfg["uiLiquidRefraction"] = uiLiquidRefraction;
+        cfg["uiLiquidBevel"] = uiLiquidBevel;
+        cfg["uiLiquidDispersion"] = uiLiquidDispersion;
+        cfg["uiLiquidRim"] = uiLiquidRim;
+        cfg["uiLiquidTint"] = uiLiquidTint;
+        cfg["uiLiquidVibrancy"] = uiLiquidVibrancy;
+        cfg["uiLiquidContrast"] = uiLiquidContrast;
+        cfg["uiLiquidMagnify"] = uiLiquidMagnify;
+        cfg["uiLiquidFusion"] = uiLiquidFusion;
+        cfg["uiLiquidMouseLight"] = uiLiquidMouseLight;
+        cfg["uiLiquidHud"] = uiLiquidHud;
+        cfg["uiLiquidCurvature"] = uiLiquidCurvature;
+        cfg["uiLiquidBackgroundCurvature"] = uiLiquidBackgroundCurvature;
+        cfg["uiLiquidOpacity"] = uiLiquidOpacity;
+        cfg["uiLiquidBrightness"] = uiLiquidBrightness;
+        cfg["uiLiquidBlurScale"] = uiLiquidBlurScale;
+        cfg["uiLiquidControlRadius"] = uiLiquidControlRadius;
+        cfg["uiLiquidSurfaceRadius"] = uiLiquidSurfaceRadius;
+        cfg["uiLiquidCustomTint"] = uiLiquidCustomTint;
+        cfg["uiLiquidBackground"] = uiLiquidBackground;
+        cfg["uiLiquidBackgroundLinked"] = uiLiquidBackgroundLinked;
+        cfg["uiLiquidBackgroundStyle"] = uiLiquidBackgroundStyle;
+        cfg["uiLiquidBackgroundOpacity"] = uiLiquidBackgroundOpacity;
+        cfg["uiLiquidBackgroundRefraction"] = uiLiquidBackgroundRefraction;
+        cfg["uiLiquidBackgroundBevel"] = uiLiquidBackgroundBevel;
+        cfg["uiLiquidBackgroundDispersion"] = uiLiquidBackgroundDispersion;
+        cfg["uiLiquidBackgroundRim"] = uiLiquidBackgroundRim;
+        cfg["uiLiquidBackgroundTint"] = uiLiquidBackgroundTint;
+        cfg["uiLiquidBackgroundVibrancy"] = uiLiquidBackgroundVibrancy;
+        cfg["uiLiquidBackgroundContrast"] = uiLiquidBackgroundContrast;
+        cfg["uiLiquidBackgroundMagnify"] = uiLiquidBackgroundMagnify;
+        cfg["uiLiquidBackgroundBrightness"] = uiLiquidBackgroundBrightness;
+        cfg["uiLiquidBackgroundBlur"] = uiLiquidBackgroundBlur;
+        cfg["uiLiquidBackgroundRadius"] = uiLiquidBackgroundRadius;
+        cfg["uiLiquidBackgroundCustomTint"] = uiLiquidBackgroundCustomTint;
+        cfg["uiLiquidTintColor"] = colorToJson(uiLiquidTintColor);
+        cfg["uiLiquidBackgroundTintColor"] = colorToJson(uiLiquidBackgroundTintColor);
+        cfg["uiGlassOpacity"] = uiGlassOpacity;
+        cfg["uiGlassBlur"] = uiGlassBlur;
+        cfg["uiScale"] = uiScale;
+        cfg["uiAnimations"] = uiAnimations;
+        cfg["uiAnimSpeed"] = uiAnimSpeed;
+        cfg["uiBgStyle"] = uiBgStyle;
+        cfg["uiBgDotsDensity"] = uiBgDotsDensity;
+        cfg["uiBgIntensity"] = uiBgIntensity;
+        cfg["uiLayout"] = uiLayout;
+        cfg["cdWinScale"] = cdWinScale;
+        cfg["cdOpacity"] = cdOpacity;
+        cfg["cdColorMode"] = cdColorMode;
+        cfg["cdColumns"] = cdColumns;
+        cfg["cdShowDesc"] = cdShowDesc;
+        cfg["cdX"] = cdX;
+        cfg["cdY"] = cdY;
+        cfg["cgWidthScale"] = cgWidthScale;
+        cfg["cgBubbleX"] = cgBubbleX;
+        cfg["cgBubbleY"] = cgBubbleY;
+        cfg["panelIconX"] = panelIconX;
+        cfg["panelIconY"] = panelIconY;
+        cfg["cgTextScale"] = cgTextScale;
+        cfg["cgRowScale"] = cgRowScale;
+        cfg["cgHeaderStyle"] = cgHeaderStyle;
+        cfg["cgBackdropDim"] = cgBackdropDim;
+        {
+                json windows = json::array();
+                for (int i = 0; i < 11; i++) windows.push_back(json::array({cgWindowX[i], cgWindowY[i], cgWindowCollapsed[i]}));
+                cfg["cgWindows"] = windows;
+        }
+        cfg["uiBgImage"] = uiBgImage;
+        cfg["uiBgImageOpacity"] = uiBgImageOpacity;
+        cfg["uiBgVideo"] = uiBgVideo;
+        cfg["uiBgVideoOpacity"] = uiBgVideoOpacity;
+        cfg["uiBgVideoVolume"] = uiBgVideoVolume;
+        cfg["uiTooltips"] = uiTooltips;
+        cfg["uiSkipIntro"] = uiSkipIntro;
+        cfg["uiDiscordShown"] = uiDiscordShown;
+        cfg["uiFavorites"] = uiFavorites;
+        cfg["notifEnabled"] = notifEnabled;
+        cfg["telemetry"] = telemetry;
+        cfg["notifDuration"] = notifDuration;
+        cfg["notifPosition"] = notifPosition;
+        cfg["watermarkStyle"] = watermarkStyle;
+        cfg["watermarkVersion"] = watermarkVersion;
+        cfg["hudWatermarkX"] = hudWatermarkX;
+        cfg["hudWatermarkY"] = hudWatermarkY;
+        cfg["hudCoordsDecimals"] = hudCoordsDecimals;
+        cfg["hudFpsGraph"] = hudFpsGraph;
+        cfg["hudFpsGraphX"] = hudFpsGraphX;
+        cfg["hudFpsGraphY"] = hudFpsGraphY;
+        cfg["hudFpsGraphSeconds"] = hudFpsGraphSeconds;
+        cfg["hudArrayList"] = hudArrayList;
+        cfg["hudArrayListX"] = hudArrayListX;
+        cfg["hudArrayListY"] = hudArrayListY;
+        cfg["visualColorMode"] = visualColorMode;
+        cfg["flowColorA"] = colorToJson(flowColorA);
+        cfg["flowColorB"] = colorToJson(flowColorB);
+        cfg["flowSpeed"] = flowSpeed;
+        cfg["espBoxStyle"] = espBoxStyle;
+        cfg["espThickness"] = espThickness;
+        cfg["espOpacity"] = espOpacity;
+        cfg["espDistanceScale"] = espDistanceScale;
+        cfg["espHealthGradient"] = espHealthGradient;
+        cfg["espPaletteColor"] = espPaletteColor;
+        cfg["tracerThickness"] = tracerThickness;
+        cfg["tracerGradient"] = tracerGradient;
+        cfg["dmgSize"] = dmgSize;
+        cfg["dmgDuration"] = dmgDuration;
+        cfg["dmgColorMode"] = dmgColorMode;
+        cfg["dmgColor"] = colorToJson(dmgColor);
+        cfg["targetHud"] = targetHud;
+        cfg["targetHudCompare"] = targetHudCompare;
+        cfg["targetHudTotems"] = targetHudTotems;
+        cfg["targetHudFollow"] = targetHudFollow;
+        cfg["targetHudRange"] = targetHudRange;
+        cfg["hudTargetX"] = hudTargetX;
+        cfg["hudTargetY"] = hudTargetY;
+        cfg["itemCounter"] = itemCounter;
+        cfg["itemCounterVertical"] = itemCounterVertical;
+        cfg["itemCounterHideZero"] = itemCounterHideZero;
+        cfg["hudItemsX"] = hudItemsX;
+        cfg["hudItemsY"] = hudItemsY;
+        cfg["espPops"] = espPops;
+        cfg["pearlTracker"] = pearlTracker;
+        cfg["pearlPredict"] = pearlPredict;
+        cfg["pearlOwner"] = pearlOwner;
+        cfg["pearlColor"] = colorToJson(pearlColor);
+        cfg["logSpot"] = logSpot;
+        cfg["logSpotNotify"] = logSpotNotify;
+        cfg["logSpotMinutes"] = logSpotMinutes;
+        cfg["logSpotColor"] = colorToJson(logSpotColor);
+        cfg["waypoints"] = waypoints;
+        cfg["waypointDistance"] = waypointDistance;
+        {
+                json list = json::array();
+                for (const Waypoint& w : waypointList) list.push_back(json::array({w.name, w.x, w.y, w.z, w.color[0], w.color[1], w.color[2]}));
+                cfg["waypointList"] = list;
+        }
+        cfg["hudInfo"] = hudInfo;
+        cfg["hudInfoDirection"] = hudInfoDirection;
+        cfg["hudInfoBps"] = hudInfoBps;
+        cfg["hudInfoX"] = hudInfoX;
+        cfg["hudInfoY"] = hudInfoY;
+        cfg["sessionHud"] = sessionHud;
+        cfg["hudSessionX"] = hudSessionX;
+        cfg["hudSessionY"] = hudSessionY;
+        cfg["chunkBorders"] = chunkBorders;
+        cfg["screenTint"] = screenTint;
+        cfg["screenTintColor"] = json::array({screenTintColor[0], screenTintColor[1], screenTintColor[2], screenTintColor[3]});
+        cfg["customText"] = customText;
+        cfg["customTextValue"] = customTextValue;
+        cfg["customTextSize"] = customTextSize;
+        cfg["hudTextX"] = hudTextX;
+        cfg["hudTextY"] = hudTextY;
+        cfg["hudImage"] = hudImage;
+        cfg["hudImageScale"] = hudImageScale;
+        cfg["hudImageOpacity"] = hudImageOpacity;
+        cfg["hudImageX"] = hudImageX;
+        cfg["hudImageY"] = hudImageY;
+        cfg["holeEsp"] = holeEsp;
+        cfg["holeEspFill"] = holeEspFill;
+        cfg["holeEspOutline"] = holeEspOutline;
+        cfg["holeEspRadiusH"] = holeEspRadiusH;
+        cfg["holeEspRadiusV"] = holeEspRadiusV;
+        cfg["holeEspDistance"] = holeEspDistance;
+        cfg["holeEspHeight"] = holeEspHeight;
+        cfg["holeEspOpacity"] = holeEspOpacity;
+        cfg["holeBedrockColor"] = colorToJson(holeBedrockColor);
+        cfg["holeObsidianColor"] = colorToJson(holeObsidianColor);
+        cfg["holeMixedColor"] = colorToJson(holeMixedColor);
+        cfg["allEsp"] = allEsp;
+        cfg["allEspPlayers"] = allEspPlayers;
+        cfg["allEspMobs"] = allEspMobs;
+        cfg["allEspItems"] = allEspItems;
+        cfg["allEspXp"] = allEspXp;
+        cfg["allEspCrystals"] = allEspCrystals;
+        cfg["allEspTnt"] = allEspTnt;
+        cfg["allEspBoats"] = allEspBoats;
+        cfg["allEspMinecarts"] = allEspMinecarts;
+        cfg["allEspMode"] = allEspMode;
+        cfg["allEspRadius"] = allEspRadius;
+        cfg["allEspYRange"] = allEspYRange;
+        cfg["allEspBudget"] = allEspBudget;
+        cfg["allEspMaxBoxes"] = allEspMaxBoxes;
+        cfg["allEspOpacity"] = allEspOpacity;
+        cfg["noRender"] = noRender;
+        cfg["noRenderEntities"] = noRenderEntities;
+        cfg["noRenderBlockEntities"] = noRenderBlockEntities;
+        cfg["noRenderParticles"] = noRenderParticles;
+        cfg["noRenderWeather"] = noRenderWeather;
+        {
+                std::lock_guard<std::mutex> lock(g_textMutex);
+                cfg["allEspSelected"] = allEspSelected;
+                cfg["allEspCustom"] = allEspCustom;
+        }
 
-	cfg["espPlatform"] = espPlatform;
-	cfg["espHealth"] = espHealth;
-	cfg["espDistance"] = espDistance;
-	cfg["espLine"] = espLine;
-	cfg["espBox"] = espBox;
-	cfg["espNametag"] = espNametag;
-	cfg["esp"] = esp;
-	// v24: switch del KillAura, Timer, Welcomer, HUD de efectos y armadura,
-	// estilo de la lista de modulos y apariencia extra
-	cfg["offhandInstantPop"] = offhandInstantPop;
-	cfg["kaSwitchMode"] = kaSwitchMode;
-	cfg["kaRainMode"] = kaRainMode;
-	cfg["kaAutoTrident"] = kaAutoTrident;
-	cfg["timer"] = timer;
-	cfg["timerTps"] = timerTps;
-	cfg["timerMode"] = timerMode;
-	cfg["timerMaxBalance"] = timerMaxBalance;
-	cfg["timerResyncDamage"] = timerResyncDamage;
-	cfg["welcomer"] = welcomer;
-	cfg["welcomerLeave"] = welcomerLeave;
-	cfg["welcomerPublic"] = welcomerPublic;
-	cfg["welcomerRandom"] = welcomerRandom;
-	cfg["welcomerFriendsOnly"] = welcomerFriendsOnly;
-	cfg["welcomerCooldown"] = welcomerCooldown;
-	cfg["alAlign"] = alAlign;
-	cfg["alSort"] = alSort;
-	cfg["alColorMode"] = alColorMode;
-	cfg["alBarStyle"] = alBarStyle;
-	cfg["alColor"] = colorToJson(alColor);
-	cfg["alBgOpacity"] = alBgOpacity;
-	cfg["alTextScale"] = alTextScale;
-	cfg["alShadow"] = alShadow;
-	cfg["alSuffix"] = alSuffix;
-	cfg["alLowercase"] = alLowercase;
-	cfg["alAnimate"] = alAnimate;
-	cfg["alHideVisuals"] = alHideVisuals;
-	cfg["alHidden"] = alHidden;
-	cfg["effectsHud"] = effectsHud;
-	cfg["effectsHudIcons"] = effectsHudIcons;
-	cfg["effectsHudColors"] = effectsHudColors;
-	cfg["effectsHudVertical"] = effectsHudVertical;
-	cfg["effectsHudBlink"] = effectsHudBlink;
-	cfg["effectsHudScale"] = effectsHudScale;
-	cfg["hudEffectsX"] = hudEffectsX;
-	cfg["hudEffectsY"] = hudEffectsY;
-	cfg["armorHud"] = armorHud;
-	cfg["armorHudVertical"] = armorHudVertical;
-	cfg["armorHudDurability"] = armorHudDurability;
-	cfg["armorHudHands"] = armorHudHands;
-	cfg["armorHudScale"] = armorHudScale;
-	cfg["hudArmorX"] = hudArmorX;
-	cfg["hudArmorY"] = hudArmorY;
-	cfg["uiRounding"] = uiRounding;
-	cfg["uiHudShadow"] = uiHudShadow;
-	{
-		std::lock_guard<std::mutex> lock(g_textMutex);
-		cfg["welcomerJoinMessages"] = welcomerJoinMessages;
-		cfg["welcomerLeaveMessages"] = welcomerLeaveMessages;
-		cfg["watermarkText"] = watermarkText;
-	}
-	cfg["cfgVersion"] = kConfigVersion;
-	PanelAnimStoreConfig();
-	cfg["espHealthBar"] = espHealthBar;
-	cfg["espHealthColor"] = espHealthColor;
-	cfg["espLineMode"] = espLineMode;
-	cfg["watermark"] = watermark;
-	cfg["watermarkFps"] = watermarkFps;
-	cfg["watermarkTps"] = watermarkTps;
-	cfg["watermarkCoords"] = watermarkCoords;
-	cfg["damageIndicators"] = damageIndicators;
-	cfg["noCaveVignette"] = noCaveVignette;
-	cfg["noZombievillagers"] = noZombievillagers;
-	cfg["noZombiepiglins"] = noZombiepiglins;
-	cfg["noWolfs"] = noWolfs;
-	cfg["noWanderingtraders"] = noWanderingtraders;
-	cfg["noTurtles"] = noTurtles;
-	cfg["noTropicalfishes"] = noTropicalfishes;
-	cfg["noTadpoles"] = noTadpoles;
-	cfg["noStriders"] = noStriders;
-	cfg["noSquids"] = noSquids;
-	cfg["noSniffers"] = noSniffers;
-	cfg["noSheeps"] = noSheeps;
-	cfg["noSalmons"] = noSalmons;
-	cfg["noRabbits"] = noRabbits;
-	cfg["noPufferfishes"] = noPufferfishes;
-	cfg["noPiglins"] = noPiglins;
-	cfg["noPigs"] = noPigs;
-	cfg["noParrots"] = noParrots;
-	cfg["noPandas"] = noPandas;
-	cfg["noOcelots"] = noOcelots;
-	cfg["noLlamas"] = noLlamas;
-	cfg["noHappyGhasts"] = noHappyGhasts;
-	cfg["noGoats"] = noGoats;
-	cfg["noGlowSquids"] = noGlowSquids;
-	cfg["noFrogs"] = noFrogs;
-	cfg["noFoxes"] = noFoxes;
-	cfg["noDolphins"] = noDolphins;
-	cfg["noCows"] = noCows;
-	cfg["noCopperGolems"] = noCopperGolems;
-	cfg["noCods"] = noCods;
-	cfg["noChickens"] = noChickens;
-	cfg["noCats"] = noCats;
-	cfg["noCamels"] = noCamels;
-	cfg["noBees"] = noBees;
-	cfg["noBats"] = noBats;
-	cfg["noAxolotls"] = noAxolotls;
-	cfg["noArmadillos"] = noArmadillos;
-	cfg["noAllays"] = noAllays;
-	cfg["noDonkeys"] = noDonkeys;
-	cfg["hurtCheck"] = hurtCheck;
-	cfg["antiKnockback"] = antiKnockback;
-	cfg["forceCreativeFly"] = forceCreativeFly;
-	cfg["xrayBarrel"] = xrayBarrel;
-	cfg["xrayObsidian"] = xrayObsidian;
+        cfg["espPlatform"] = espPlatform;
+        cfg["espHealth"] = espHealth;
+        cfg["espDistance"] = espDistance;
+        cfg["espLine"] = espLine;
+        cfg["espBox"] = espBox;
+        cfg["espNametag"] = espNametag;
+        cfg["esp"] = esp;
+        // v24: switch del KillAura, Timer, Welcomer, HUD de efectos y armadura,
+        // estilo de la lista de modulos y apariencia extra
+        cfg["offhandInstantPop"] = offhandInstantPop;
+        cfg["kaSwitchMode"] = kaSwitchMode;
+        cfg["kaRainMode"] = kaRainMode;
+        cfg["kaAutoTrident"] = kaAutoTrident;
+        cfg["timer"] = timer;
+        cfg["timerTps"] = timerTps;
+        cfg["timerMode"] = timerMode;
+        cfg["timerMaxBalance"] = timerMaxBalance;
+        cfg["timerResyncDamage"] = timerResyncDamage;
+        cfg["welcomer"] = welcomer;
+        cfg["welcomerLeave"] = welcomerLeave;
+        cfg["welcomerPublic"] = welcomerPublic;
+        cfg["welcomerRandom"] = welcomerRandom;
+        cfg["welcomerFriendsOnly"] = welcomerFriendsOnly;
+        cfg["welcomerCooldown"] = welcomerCooldown;
+        cfg["alAlign"] = alAlign;
+        cfg["alSort"] = alSort;
+        cfg["alColorMode"] = alColorMode;
+        cfg["alBarStyle"] = alBarStyle;
+        cfg["alColor"] = colorToJson(alColor);
+        cfg["alBgOpacity"] = alBgOpacity;
+        cfg["alTextScale"] = alTextScale;
+        cfg["alShadow"] = alShadow;
+        cfg["alSuffix"] = alSuffix;
+        cfg["alLowercase"] = alLowercase;
+        cfg["alAnimate"] = alAnimate;
+        cfg["alHideVisuals"] = alHideVisuals;
+        cfg["alHidden"] = alHidden;
+        cfg["effectsHud"] = effectsHud;
+        cfg["effectsHudIcons"] = effectsHudIcons;
+        cfg["effectsHudColors"] = effectsHudColors;
+        cfg["effectsHudVertical"] = effectsHudVertical;
+        cfg["effectsHudBlink"] = effectsHudBlink;
+        cfg["effectsHudScale"] = effectsHudScale;
+        cfg["hudEffectsX"] = hudEffectsX;
+        cfg["hudEffectsY"] = hudEffectsY;
+        cfg["armorHud"] = armorHud;
+        cfg["armorHudVertical"] = armorHudVertical;
+        cfg["armorHudDurability"] = armorHudDurability;
+        cfg["armorHudHands"] = armorHudHands;
+        cfg["armorHudScale"] = armorHudScale;
+        cfg["hudArmorX"] = hudArmorX;
+        cfg["hudArmorY"] = hudArmorY;
+        cfg["uiRounding"] = uiRounding;
+        cfg["uiHudShadow"] = uiHudShadow;
+        {
+                std::lock_guard<std::mutex> lock(g_textMutex);
+                cfg["welcomerJoinMessages"] = welcomerJoinMessages;
+                cfg["welcomerLeaveMessages"] = welcomerLeaveMessages;
+                cfg["watermarkText"] = watermarkText;
+        }
+        cfg["cfgVersion"] = kConfigVersion;
+        PanelAnimStoreConfig();
+        cfg["espHealthBar"] = espHealthBar;
+        cfg["espHealthColor"] = espHealthColor;
+        cfg["espLineMode"] = espLineMode;
+        cfg["watermark"] = watermark;
+        cfg["watermarkFps"] = watermarkFps;
+        cfg["watermarkTps"] = watermarkTps;
+        cfg["watermarkCoords"] = watermarkCoords;
+        cfg["damageIndicators"] = damageIndicators;
+        cfg["noCaveVignette"] = noCaveVignette;
+        cfg["noZombievillagers"] = noZombievillagers;
+        cfg["noZombiepiglins"] = noZombiepiglins;
+        cfg["noWolfs"] = noWolfs;
+        cfg["noWanderingtraders"] = noWanderingtraders;
+        cfg["noTurtles"] = noTurtles;
+        cfg["noTropicalfishes"] = noTropicalfishes;
+        cfg["noTadpoles"] = noTadpoles;
+        cfg["noStriders"] = noStriders;
+        cfg["noSquids"] = noSquids;
+        cfg["noSniffers"] = noSniffers;
+        cfg["noSheeps"] = noSheeps;
+        cfg["noSalmons"] = noSalmons;
+        cfg["noRabbits"] = noRabbits;
+        cfg["noPufferfishes"] = noPufferfishes;
+        cfg["noPiglins"] = noPiglins;
+        cfg["noPigs"] = noPigs;
+        cfg["noParrots"] = noParrots;
+        cfg["noPandas"] = noPandas;
+        cfg["noOcelots"] = noOcelots;
+        cfg["noLlamas"] = noLlamas;
+        cfg["noHappyGhasts"] = noHappyGhasts;
+        cfg["noGoats"] = noGoats;
+        cfg["noGlowSquids"] = noGlowSquids;
+        cfg["noFrogs"] = noFrogs;
+        cfg["noFoxes"] = noFoxes;
+        cfg["noDolphins"] = noDolphins;
+        cfg["noCows"] = noCows;
+        cfg["noCopperGolems"] = noCopperGolems;
+        cfg["noCods"] = noCods;
+        cfg["noChickens"] = noChickens;
+        cfg["noCats"] = noCats;
+        cfg["noCamels"] = noCamels;
+        cfg["noBees"] = noBees;
+        cfg["noBats"] = noBats;
+        cfg["noAxolotls"] = noAxolotls;
+        cfg["noArmadillos"] = noArmadillos;
+        cfg["noAllays"] = noAllays;
+        cfg["noDonkeys"] = noDonkeys;
+        cfg["hurtCheck"] = hurtCheck;
+        cfg["antiKnockback"] = antiKnockback;
+        cfg["forceCreativeFly"] = forceCreativeFly;
+        cfg["xrayBarrel"] = xrayBarrel;
+        cfg["xrayObsidian"] = xrayObsidian;
     cfg["xrayDiamond"] = xrayDiamond;
     cfg["xrayIron"] = xrayIron;
     cfg["xrayGold"] = xrayGold;
@@ -1247,28 +1250,28 @@ void storeConfig() {
     cfg["xrayCopper"] = xrayCopper;
     cfg["xrayLapis"] = xrayLapis;
     cfg["xrayEmerald"] = xrayEmerald;
-	cfg["xrayRedstone"] = xrayRedstone;
+        cfg["xrayRedstone"] = xrayRedstone;
     cfg["xrayAmethyst"] = xrayAmethyst;
     cfg["xrayNetherite"] = xrayNetherite;
     cfg["xrayQuartz"] = xrayQuartz;
-	cfg["noIronGolem"] = noIronGolem;
-	cfg["noSnowMan"] = noSnowMan;
-	cfg["noVillagers"] = noVillagers;
-	cfg["noHorses"] = noHorses;
-	cfg["xrayDefault"] = xrayDefault;
-	cfg["maxAutoClickTick"] = maxAutoClickTick;
-	cfg["autoClicker"] = autoClicker;
-	cfg["noJumpDelay"] = noJumpDelay;
-	cfg["strafe"] = strafe;
-	cfg["damageFly"] = damageFly;
-	cfg["emulateNativeAttack"] = emulateNativeAttack;
-	cfg["creativeFly"] = creativeFly;
-	cfg["useGeyserCooldown"] = useGeyserCooldown;
-	cfg["showPaperdoll"] = showPaperdoll;
-	cfg["noBlur"] = noBlur;
-	cfg["noEmoteCooldown"] = noEmoteCooldown;
-	cfg["antiBlind"] = antiBlind;
-	cfg["hotkey_numpad_0"] = hotkey_numpad_0;
+        cfg["noIronGolem"] = noIronGolem;
+        cfg["noSnowMan"] = noSnowMan;
+        cfg["noVillagers"] = noVillagers;
+        cfg["noHorses"] = noHorses;
+        cfg["xrayDefault"] = xrayDefault;
+        cfg["maxAutoClickTick"] = maxAutoClickTick;
+        cfg["autoClicker"] = autoClicker;
+        cfg["noJumpDelay"] = noJumpDelay;
+        cfg["strafe"] = strafe;
+        cfg["damageFly"] = damageFly;
+        cfg["emulateNativeAttack"] = emulateNativeAttack;
+        cfg["creativeFly"] = creativeFly;
+        cfg["useGeyserCooldown"] = useGeyserCooldown;
+        cfg["showPaperdoll"] = showPaperdoll;
+        cfg["noBlur"] = noBlur;
+        cfg["noEmoteCooldown"] = noEmoteCooldown;
+        cfg["antiBlind"] = antiBlind;
+        cfg["hotkey_numpad_0"] = hotkey_numpad_0;
     cfg["hotkey_numpad_1"] = hotkey_numpad_1;
     cfg["hotkey_numpad_2"] = hotkey_numpad_2;
     cfg["hotkey_numpad_3"] = hotkey_numpad_3;
@@ -1278,7 +1281,7 @@ void storeConfig() {
     cfg["hotkey_numpad_7"] = hotkey_numpad_7;
     cfg["hotkey_numpad_8"] = hotkey_numpad_8;
     cfg["hotkey_numpad_9"] = hotkey_numpad_9;
-	cfg["hotkey_Q"] = hotkey_Q;
+        cfg["hotkey_Q"] = hotkey_Q;
     cfg["hotkey_W"] = hotkey_W;
     cfg["hotkey_E"] = hotkey_E;
     cfg["hotkey_R"] = hotkey_R;
@@ -1304,45 +1307,45 @@ void storeConfig() {
     cfg["hotkey_B"] = hotkey_B;
     cfg["hotkey_N"] = hotkey_N;
     cfg["hotkey_M"] = hotkey_M;
-	cfg["panic"] = panic;
-	cfg["fogState"] = fogState;
-	cfg["botList"] = botList;
-	cfg["friendList"] = friendList;
-	cfg["hitBoxValue"] = hitBoxValue;
-	cfg["hitBox"] = hitBox;
-	cfg["derp"] = derp;
-	cfg["step"] = step;
-	cfg["rotationsRange"] = rotationsRange;
-	cfg["antiBot"] = antiBot;
-	cfg["playerNear"] = playerNear;
-	cfg["offsetTextPlayerNearPosX"] = offsetTextPlayerNearPosX;
-	cfg["offsetTextPlayerNearPosY"] = offsetTextPlayerNearPosY;
-	cfg["hotkeyVolumeUp"] = hotkeyVolumeUp;
-	cfg["hotkeyVolumeDown"] = hotkeyVolumeDown;
-	cfg["hotkeyBack"] = hotkeyBack;
-	cfg["antiInvis"] = antiInvis;
-	cfg["auraType"] = auraType;
-	cfg["deathPosition"] = deathPosition;
-	cfg["targetLock"] = targetLock;
-	cfg["rotations"] = rotations;
-	cfg["playerDeathPosX"] = playerDeathPosX;
-	cfg["playerDeathPosY"] = playerDeathPosY;
-	cfg["playerDeathPosZ"] = playerDeathPosZ;
-	cfg["offsetTextPosY"] = offsetTextPosY;
-	cfg["offsetTextPosX"] = offsetTextPosX;
-	cfg["showPosition"] = showPosition;
-	cfg["antiFireball"] = antiFireball;
-	cfg["ladderFly"] = ladderFly;
-	cfg["maxMobAuraTick"] = maxMobAuraTick;
-	cfg["mobAuraRange"] = mobAuraRange;
-	cfg["mobAura"] = mobAura;
-	cfg["killItems"] = killItems;
-	cfg["myMaxPlayers"] = myMaxPlayers;
-	cfg["alwaysSprinting"] = alwaysSprinting;
-	cfg["maxKillTick"] = maxKillTick;
-	cfg["swing"] = swing;
+        cfg["panic"] = panic;
+        cfg["fogState"] = fogState;
+        cfg["botList"] = botList;
+        cfg["friendList"] = friendList;
+        cfg["hitBoxValue"] = hitBoxValue;
+        cfg["hitBox"] = hitBox;
+        cfg["derp"] = derp;
+        cfg["step"] = step;
+        cfg["rotationsRange"] = rotationsRange;
+        cfg["antiBot"] = antiBot;
+        cfg["playerNear"] = playerNear;
+        cfg["offsetTextPlayerNearPosX"] = offsetTextPlayerNearPosX;
+        cfg["offsetTextPlayerNearPosY"] = offsetTextPlayerNearPosY;
+        cfg["hotkeyVolumeUp"] = hotkeyVolumeUp;
+        cfg["hotkeyVolumeDown"] = hotkeyVolumeDown;
+        cfg["hotkeyBack"] = hotkeyBack;
+        cfg["antiInvis"] = antiInvis;
+        cfg["auraType"] = auraType;
+        cfg["deathPosition"] = deathPosition;
+        cfg["targetLock"] = targetLock;
+        cfg["rotations"] = rotations;
+        cfg["playerDeathPosX"] = playerDeathPosX;
+        cfg["playerDeathPosY"] = playerDeathPosY;
+        cfg["playerDeathPosZ"] = playerDeathPosZ;
+        cfg["offsetTextPosY"] = offsetTextPosY;
+        cfg["offsetTextPosX"] = offsetTextPosX;
+        cfg["showPosition"] = showPosition;
+        cfg["antiFireball"] = antiFireball;
+        cfg["ladderFly"] = ladderFly;
+        cfg["maxMobAuraTick"] = maxMobAuraTick;
+        cfg["mobAuraRange"] = mobAuraRange;
+        cfg["mobAura"] = mobAura;
+        cfg["killItems"] = killItems;
+        cfg["myMaxPlayers"] = myMaxPlayers;
+        cfg["alwaysSprinting"] = alwaysSprinting;
+        cfg["maxKillTick"] = maxKillTick;
+        cfg["swing"] = swing;
     cfg["killAura"] = killAura;
-	cfg["killRange"] = killRange;
+        cfg["killRange"] = killRange;
     cfg["fullBright"] = fullBright;
     cfg["fogEnable"] = fogEnable;
     cfg["fastDrop"] = fastDrop;
@@ -1804,312 +1807,314 @@ void storeConfig() {
     cfg["visibleColor.x"] = visibleColor.x;
     cfg["visibleColor.y"] = visibleColor.y;
     cfg["visibleColor.z"] = visibleColor.z;
-	MsStoreAll(cfg);  // modulos con tabla de ajustes (modsettings_gatyo.h)
+        MsStoreAll(cfg);  // modulos con tabla de ajustes (modsettings_gatyo.h)
 }
 
 void saveConfig(std::string path) {
-	storeConfig();
-	writeFile(path, cfg.dump());
+        storeConfig();
+        writeFile(path, cfg.dump());
 }
 
 // Lee de `cfg` hacia las variables. Las claves ausentes dejan el valor actual,
 // asi que tambien sirve para aplicar un json parcial (reset por seccion).
 void applyConfig() {
-	uiLang = cfg.value("uiLang", uiLang);
-	uiTheme = ImClamp(cfg.value("uiTheme", uiTheme), 0, 6);
-	colorFromJson("uiAccent", uiAccent);
-	colorFromJson("uiManualBg", uiManualBg);
-	colorFromJson("uiManualPanel", uiManualPanel);
-	colorFromJson("uiManualBorder", uiManualBorder);
-	colorFromJson("uiManualText", uiManualText);
-	colorFromJson("uiManualMuted", uiManualMuted);
-	colorFromJson("uiManualSecondary", uiManualSecondary);
-	colorFromJson("uiManualOff", uiManualOff);
-	uiLiquidGlass = cfg.value("uiLiquidGlass", uiLiquidGlass);
-	uiLiquidStyle = ImClamp(cfg.value("uiLiquidStyle", uiLiquidStyle), 0, 2);
-	uiLiquidElasticity = ImClamp(cfg.value("uiLiquidElasticity", uiLiquidElasticity), 0.0f, 2.0f);
-	uiLiquidShadow = ImClamp(cfg.value("uiLiquidShadow", uiLiquidShadow), 0.0f, 3.0f);
-	uiLiquidLightAngle = ImClamp(cfg.value("uiLiquidLightAngle", uiLiquidLightAngle), 0.0f, 360.0f);
-	uiLiquidRefractText = cfg.value("uiLiquidRefractText", uiLiquidRefractText);
-	uiLiquidQuality = ImClamp(cfg.value("uiLiquidQuality", uiLiquidQuality), 0, 2);
-	uiLiquidRefraction = ImClamp(cfg.value("uiLiquidRefraction", uiLiquidRefraction), 0.0f, 2.0f);
-	uiLiquidBevel = ImClamp(cfg.value("uiLiquidBevel", uiLiquidBevel), 2.0f, 40.0f);
-	uiLiquidDispersion = ImClamp(cfg.value("uiLiquidDispersion", uiLiquidDispersion), 0.0f, 1.0f);
-	uiLiquidRim = ImClamp(cfg.value("uiLiquidRim", uiLiquidRim), 0.0f, 2.0f);
-	uiLiquidTint = ImClamp(cfg.value("uiLiquidTint", uiLiquidTint), 0.0f, 1.0f);
-	uiLiquidVibrancy = ImClamp(cfg.value("uiLiquidVibrancy", uiLiquidVibrancy), 0.0f, 1.0f);
-	uiLiquidContrast = ImClamp(cfg.value("uiLiquidContrast", uiLiquidContrast), 0.0f, 1.0f);
-	uiLiquidMagnify = ImClamp(cfg.value("uiLiquidMagnify", uiLiquidMagnify), 0.0f, 0.3f);
-	uiLiquidFusion = ImClamp(cfg.value("uiLiquidFusion", uiLiquidFusion), 0.0f, 32.0f);
-	uiLiquidMouseLight = cfg.value("uiLiquidMouseLight", uiLiquidMouseLight);
-	uiLiquidHud = cfg.value("uiLiquidHud", uiLiquidHud);
-	uiLiquidCurvature = ImClamp(cfg.value("uiLiquidCurvature", uiLiquidCurvature), 0.0f, 1.0f);
-	uiLiquidBackgroundCurvature = ImClamp(cfg.value("uiLiquidBackgroundCurvature", uiLiquidBackgroundCurvature), 0.0f, 1.0f);
-	uiLiquidOpacity = ImClamp(cfg.value("uiLiquidOpacity", uiLiquidOpacity), 0.0f, 1.0f);
-	uiLiquidBrightness = ImClamp(cfg.value("uiLiquidBrightness", uiLiquidBrightness), 0.4f, 2.0f);
-	uiLiquidBlurScale = ImClamp(cfg.value("uiLiquidBlurScale", uiLiquidBlurScale), 0.0f, 3.0f);
-	uiLiquidControlRadius = ImClamp(cfg.value("uiLiquidControlRadius", uiLiquidControlRadius), 0.0f, 32.0f);
-	uiLiquidSurfaceRadius = ImClamp(cfg.value("uiLiquidSurfaceRadius", uiLiquidSurfaceRadius), 0.0f, 48.0f);
-	uiLiquidCustomTint = cfg.value("uiLiquidCustomTint", uiLiquidCustomTint);
-	uiLiquidBackground = cfg.value("uiLiquidBackground", uiLiquidBackground);
-	uiLiquidBackgroundLinked = cfg.value("uiLiquidBackgroundLinked", uiLiquidBackgroundLinked);
-	uiLiquidBackgroundStyle = ImClamp(cfg.value("uiLiquidBackgroundStyle", uiLiquidBackgroundStyle), 0, 2);
-	uiLiquidBackgroundOpacity = ImClamp(cfg.value("uiLiquidBackgroundOpacity", uiLiquidBackgroundOpacity), 0.0f, 1.0f);
-	uiLiquidBackgroundRefraction = ImClamp(cfg.value("uiLiquidBackgroundRefraction", uiLiquidBackgroundRefraction), 0.0f, 3.0f);
-	uiLiquidBackgroundBevel = ImClamp(cfg.value("uiLiquidBackgroundBevel", uiLiquidBackgroundBevel), 2.0f, 80.0f);
-	uiLiquidBackgroundDispersion = ImClamp(cfg.value("uiLiquidBackgroundDispersion", uiLiquidBackgroundDispersion), 0.0f, 1.0f);
-	uiLiquidBackgroundRim = ImClamp(cfg.value("uiLiquidBackgroundRim", uiLiquidBackgroundRim), 0.0f, 2.0f);
-	uiLiquidBackgroundTint = ImClamp(cfg.value("uiLiquidBackgroundTint", uiLiquidBackgroundTint), 0.0f, 1.0f);
-	uiLiquidBackgroundVibrancy = ImClamp(cfg.value("uiLiquidBackgroundVibrancy", uiLiquidBackgroundVibrancy), 0.0f, 1.0f);
-	uiLiquidBackgroundContrast = ImClamp(cfg.value("uiLiquidBackgroundContrast", uiLiquidBackgroundContrast), 0.0f, 1.0f);
-	uiLiquidBackgroundMagnify = ImClamp(cfg.value("uiLiquidBackgroundMagnify", uiLiquidBackgroundMagnify), 0.0f, 0.3f);
-	uiLiquidBackgroundBrightness = ImClamp(cfg.value("uiLiquidBackgroundBrightness", uiLiquidBackgroundBrightness), 0.4f, 2.0f);
-	uiLiquidBackgroundBlur = ImClamp(cfg.value("uiLiquidBackgroundBlur", uiLiquidBackgroundBlur), 0.0f, 60.0f);
-	uiLiquidBackgroundRadius = ImClamp(cfg.value("uiLiquidBackgroundRadius", uiLiquidBackgroundRadius), 0.0f, 64.0f);
-	uiLiquidBackgroundCustomTint = cfg.value("uiLiquidBackgroundCustomTint", uiLiquidBackgroundCustomTint);
-	colorFromJson("uiLiquidTintColor", uiLiquidTintColor);
-	colorFromJson("uiLiquidBackgroundTintColor", uiLiquidBackgroundTintColor);
-	uiGlassOpacity = ImClamp(cfg.value("uiGlassOpacity", uiGlassOpacity), 0.3f, 1.0f);
-	uiGlassBlur = cfg.value("uiGlassBlur", uiGlassBlur);
-	uiScale = ImClamp(cfg.value("uiScale", uiScale), 0.8f, 1.4f);
-	uiAnimations = cfg.value("uiAnimations", uiAnimations);
-	uiAnimSpeed = cfg.value("uiAnimSpeed", uiAnimSpeed);
-	PanelAnimApplyConfig();
-	uiBgStyle = ImClamp(cfg.value("uiBgStyle", uiBgStyle), 0, 7);
-	uiBgDotsDensity = cfg.value("uiBgDotsDensity", uiBgDotsDensity);
-	uiBgIntensity = cfg.value("uiBgIntensity", uiBgIntensity);
-	uiLayout = ImClamp(cfg.value("uiLayout", uiLayout), 0, 2);
-	cdWinScale = ImClamp(cfg.value("cdWinScale", cdWinScale), 0.6f, 1.0f);
-	cdOpacity = ImClamp(cfg.value("cdOpacity", cdOpacity), 0.3f, 1.0f);
-	cdColorMode = ImClamp(cfg.value("cdColorMode", cdColorMode), 0, 1);
-	cdColumns = ImClamp(cfg.value("cdColumns", cdColumns), 0, 2);
-	cdShowDesc = cfg.value("cdShowDesc", cdShowDesc);
-	cdX = cfg.value("cdX", cdX);
-	cdY = cfg.value("cdY", cdY);
-	cgWidthScale = ImClamp(cfg.value("cgWidthScale", cgWidthScale), 0.6f, 1.6f);
-	cgBubbleX = cfg.value("cgBubbleX", cgBubbleX);
-	cgBubbleY = cfg.value("cgBubbleY", cgBubbleY);
-	cgTextScale = ImClamp(cfg.value("cgTextScale", cgTextScale), 0.8f, 1.4f);
-	cgRowScale = ImClamp(cfg.value("cgRowScale", cgRowScale), 0.8f, 1.6f);
-	cgHeaderStyle = ImClamp(cfg.value("cgHeaderStyle", cgHeaderStyle), 0, 2);
-	cgBackdropDim = ImClamp(cfg.value("cgBackdropDim", cgBackdropDim), 0.0f, 0.85f);
-	if (cfg.contains("cgWindows") && cfg["cgWindows"].is_array()) {
-		const json& windows = cfg["cgWindows"];
-		for (int i = 0; i < 11 && i < (int)windows.size(); i++) {
-			const json& w = windows[i];
-			if (!w.is_array() || w.size() != 3) continue;
-			if (w[0].is_number()) cgWindowX[i] = w[0].get<float>();
-			if (w[1].is_number()) cgWindowY[i] = w[1].get<float>();
-			if (w[2].is_boolean()) cgWindowCollapsed[i] = w[2].get<bool>();
-		}
-	}
-	uiBgImage = cfg.value("uiBgImage", uiBgImage);
-	uiBgImageOpacity = cfg.value("uiBgImageOpacity", uiBgImageOpacity);
-	uiBgVideo = cfg.value("uiBgVideo", uiBgVideo);
-	uiBgVideoOpacity = cfg.value("uiBgVideoOpacity", uiBgVideoOpacity);
-	uiBgVideoVolume = cfg.value("uiBgVideoVolume", uiBgVideoVolume);
-	uiTooltips = cfg.value("uiTooltips", uiTooltips);
-	uiSkipIntro = cfg.value("uiSkipIntro", uiSkipIntro);
-	uiDiscordShown = cfg.value("uiDiscordShown", uiDiscordShown);
-	uiFavorites = cfg.value("uiFavorites", uiFavorites);
-	notifEnabled = cfg.value("notifEnabled", notifEnabled);
-	telemetry = cfg.value("telemetry", telemetry);
-	notifDuration = cfg.value("notifDuration", notifDuration);
-	notifPosition = cfg.value("notifPosition", notifPosition);
-	watermarkStyle = cfg.value("watermarkStyle", watermarkStyle);
-	watermarkVersion = cfg.value("watermarkVersion", watermarkVersion);
-	hudWatermarkX = cfg.value("hudWatermarkX", hudWatermarkX);
-	hudWatermarkY = cfg.value("hudWatermarkY", hudWatermarkY);
-	hudCoordsDecimals = cfg.value("hudCoordsDecimals", hudCoordsDecimals);
-	hudFpsGraph = cfg.value("hudFpsGraph", hudFpsGraph);
-	hudFpsGraphX = cfg.value("hudFpsGraphX", hudFpsGraphX);
-	hudFpsGraphY = cfg.value("hudFpsGraphY", hudFpsGraphY);
-	hudFpsGraphSeconds = cfg.value("hudFpsGraphSeconds", hudFpsGraphSeconds);
-	hudArrayList = cfg.value("hudArrayList", hudArrayList);
-	hudArrayListX = cfg.value("hudArrayListX", hudArrayListX);
-	hudArrayListY = cfg.value("hudArrayListY", hudArrayListY);
-	visualColorMode = cfg.value("visualColorMode", visualColorMode);
-	colorFromJson("flowColorA", flowColorA);
-	colorFromJson("flowColorB", flowColorB);
-	flowSpeed = cfg.value("flowSpeed", flowSpeed);
-	espBoxStyle = cfg.value("espBoxStyle", espBoxStyle);
-	espThickness = cfg.value("espThickness", espThickness);
-	espOpacity = cfg.value("espOpacity", espOpacity);
-	espDistanceScale = cfg.value("espDistanceScale", espDistanceScale);
-	espHealthGradient = cfg.value("espHealthGradient", espHealthGradient);
-	espPaletteColor = cfg.value("espPaletteColor", espPaletteColor);
-	tracerThickness = cfg.value("tracerThickness", tracerThickness);
-	tracerGradient = cfg.value("tracerGradient", tracerGradient);
-	dmgSize = cfg.value("dmgSize", dmgSize);
-	dmgDuration = cfg.value("dmgDuration", dmgDuration);
-	dmgColorMode = cfg.value("dmgColorMode", dmgColorMode);
-	colorFromJson("dmgColor", dmgColor);
-	targetHud = cfg.value("targetHud", targetHud);
-	targetHudCompare = cfg.value("targetHudCompare", targetHudCompare);
-	targetHudTotems = cfg.value("targetHudTotems", targetHudTotems);
-	targetHudFollow = cfg.value("targetHudFollow", targetHudFollow);
-	targetHudRange = ImClamp(cfg.value("targetHudRange", targetHudRange), 3.0f, 30.0f);
-	hudTargetX = cfg.value("hudTargetX", hudTargetX);
-	hudTargetY = cfg.value("hudTargetY", hudTargetY);
-	itemCounter = cfg.value("itemCounter", itemCounter);
-	itemCounterVertical = cfg.value("itemCounterVertical", itemCounterVertical);
-	itemCounterHideZero = cfg.value("itemCounterHideZero", itemCounterHideZero);
-	hudItemsX = cfg.value("hudItemsX", hudItemsX);
-	hudItemsY = cfg.value("hudItemsY", hudItemsY);
-	espPops = cfg.value("espPops", espPops);
-	pearlTracker = cfg.value("pearlTracker", pearlTracker);
-	pearlPredict = cfg.value("pearlPredict", pearlPredict);
-	pearlOwner = cfg.value("pearlOwner", pearlOwner);
-	colorFromJson("pearlColor", pearlColor);
-	logSpot = cfg.value("logSpot", logSpot);
-	logSpotNotify = cfg.value("logSpotNotify", logSpotNotify);
-	logSpotMinutes = ImClamp(cfg.value("logSpotMinutes", logSpotMinutes), 1, 60);
-	colorFromJson("logSpotColor", logSpotColor);
-	waypoints = cfg.value("waypoints", waypoints);
-	waypointDistance = cfg.value("waypointDistance", waypointDistance);
-	if (cfg.contains("waypointList") && cfg["waypointList"].is_array()) {
-		waypointList.clear();
-		for (const json& w : cfg["waypointList"]) {
-			if (!w.is_array() || w.size() != 7 || !w[0].is_string()) continue;
-			bool numbers = true;
-			for (int i = 1; i < 7; i++) numbers = numbers && w[i].is_number();
-			if (!numbers) continue;
-			Waypoint point;
-			point.name = w[0].get<std::string>();
-			point.x = w[1].get<float>();
-			point.y = w[2].get<float>();
-			point.z = w[3].get<float>();
-			for (int i = 0; i < 3; i++) point.color[i] = ImClamp(w[4 + i].get<float>(), 0.0f, 1.0f);
-			waypointList.push_back(point);
-		}
-	}
-	hudInfo = cfg.value("hudInfo", hudInfo);
-	hudInfoDirection = cfg.value("hudInfoDirection", hudInfoDirection);
-	hudInfoBps = cfg.value("hudInfoBps", hudInfoBps);
-	hudInfoX = cfg.value("hudInfoX", hudInfoX);
-	hudInfoY = cfg.value("hudInfoY", hudInfoY);
-	sessionHud = cfg.value("sessionHud", sessionHud);
-	hudSessionX = cfg.value("hudSessionX", hudSessionX);
-	hudSessionY = cfg.value("hudSessionY", hudSessionY);
-	chunkBorders = cfg.value("chunkBorders", chunkBorders);
-	screenTint = cfg.value("screenTint", screenTint);
-	if (cfg.contains("screenTintColor") && cfg["screenTintColor"].is_array() && cfg["screenTintColor"].size() == 4) {
-		for (int i = 0; i < 4; i++) {
-			if (cfg["screenTintColor"][i].is_number()) screenTintColor[i] = ImClamp(cfg["screenTintColor"][i].get<float>(), 0.0f, 1.0f);
-		}
-	}
-	customText = cfg.value("customText", customText);
-	if (cfg.contains("customTextValue") && cfg["customTextValue"].is_string()) customTextValue = cfg["customTextValue"].get<std::string>();
-	customTextSize = ImClamp(cfg.value("customTextSize", customTextSize), 0.5f, 3.0f);
-	hudTextX = cfg.value("hudTextX", hudTextX);
-	hudTextY = cfg.value("hudTextY", hudTextY);
-	hudImage = cfg.value("hudImage", hudImage);
-	hudImageScale = ImClamp(cfg.value("hudImageScale", hudImageScale), 0.1f, 4.0f);
-	hudImageOpacity = ImClamp(cfg.value("hudImageOpacity", hudImageOpacity), 0.05f, 1.0f);
-	hudImageX = cfg.value("hudImageX", hudImageX);
-	hudImageY = cfg.value("hudImageY", hudImageY);
-	holeEsp = cfg.value("holeEsp", holeEsp);
-	holeEspFill = cfg.value("holeEspFill", holeEspFill);
-	holeEspOutline = cfg.value("holeEspOutline", holeEspOutline);
-	holeEspRadiusH = ImClamp(cfg.value("holeEspRadiusH", holeEspRadiusH), 1, 20);
-	holeEspRadiusV = ImClamp(cfg.value("holeEspRadiusV", holeEspRadiusV), 1, 10);
-	holeEspDistance = ImClamp(cfg.value("holeEspDistance", holeEspDistance), 10, 100);
-	holeEspHeight = ImClamp(cfg.value("holeEspHeight", holeEspHeight), 0.05f, 1.0f);
-	holeEspOpacity = ImClamp(cfg.value("holeEspOpacity", holeEspOpacity), 0.05f, 1.0f);
-	colorFromJson("holeBedrockColor", holeBedrockColor);
-	colorFromJson("holeObsidianColor", holeObsidianColor);
-	colorFromJson("holeMixedColor", holeMixedColor);
-	allEsp = cfg.value("allEsp", allEsp);
-	allEspPlayers = cfg.value("allEspPlayers", allEspPlayers);
-	allEspMobs = cfg.value("allEspMobs", allEspMobs);
-	allEspItems = cfg.value("allEspItems", allEspItems);
-	allEspXp = cfg.value("allEspXp", allEspXp);
-	allEspCrystals = cfg.value("allEspCrystals", allEspCrystals);
-	allEspTnt = cfg.value("allEspTnt", allEspTnt);
-	allEspBoats = cfg.value("allEspBoats", allEspBoats);
-	allEspMinecarts = cfg.value("allEspMinecarts", allEspMinecarts);
-	allEspMode = ImClamp(cfg.value("allEspMode", allEspMode), 0, 2);
-	allEspRadius = ImClamp(cfg.value("allEspRadius", allEspRadius), 16, 128);
-	allEspYRange = ImClamp(cfg.value("allEspYRange", allEspYRange), 8, 128);
-	allEspBudget = ImClamp(cfg.value("allEspBudget", allEspBudget), 1024, 32768);
-	allEspMaxBoxes = ImClamp(cfg.value("allEspMaxBoxes", allEspMaxBoxes), 50, 2000);
-	allEspOpacity = ImClamp(cfg.value("allEspOpacity", allEspOpacity), 0.0f, 1.0f);
-	noRender = cfg.value("noRender", noRender);
-	noRenderEntities = cfg.value("noRenderEntities", noRenderEntities);
-	noRenderBlockEntities = cfg.value("noRenderBlockEntities", noRenderBlockEntities);
-	noRenderParticles = cfg.value("noRenderParticles", noRenderParticles);
-	noRenderWeather = cfg.value("noRenderWeather", noRenderWeather);
-	{
-		std::lock_guard<std::mutex> lock(g_textMutex);
-		if (cfg.contains("allEspSelected") && cfg["allEspSelected"].is_array()) {
-			allEspSelected.clear();
-			for (const json& id : cfg["allEspSelected"]) {
-				if (id.is_string()) allEspSelected.push_back(id.get<std::string>());
-			}
-		}
-		if (cfg.contains("allEspCustom") && cfg["allEspCustom"].is_string()) allEspCustom = cfg["allEspCustom"].get<std::string>();
-	}
+        uiLang = cfg.value("uiLang", uiLang);
+        uiTheme = ImClamp(cfg.value("uiTheme", uiTheme), 0, 6);
+        colorFromJson("uiAccent", uiAccent);
+        colorFromJson("uiManualBg", uiManualBg);
+        colorFromJson("uiManualPanel", uiManualPanel);
+        colorFromJson("uiManualBorder", uiManualBorder);
+        colorFromJson("uiManualText", uiManualText);
+        colorFromJson("uiManualMuted", uiManualMuted);
+        colorFromJson("uiManualSecondary", uiManualSecondary);
+        colorFromJson("uiManualOff", uiManualOff);
+        uiLiquidGlass = cfg.value("uiLiquidGlass", uiLiquidGlass);
+        uiLiquidStyle = ImClamp(cfg.value("uiLiquidStyle", uiLiquidStyle), 0, 2);
+        uiLiquidElasticity = ImClamp(cfg.value("uiLiquidElasticity", uiLiquidElasticity), 0.0f, 2.0f);
+        uiLiquidShadow = ImClamp(cfg.value("uiLiquidShadow", uiLiquidShadow), 0.0f, 3.0f);
+        uiLiquidLightAngle = ImClamp(cfg.value("uiLiquidLightAngle", uiLiquidLightAngle), 0.0f, 360.0f);
+        uiLiquidRefractText = cfg.value("uiLiquidRefractText", uiLiquidRefractText);
+        uiLiquidQuality = ImClamp(cfg.value("uiLiquidQuality", uiLiquidQuality), 0, 2);
+        uiLiquidRefraction = ImClamp(cfg.value("uiLiquidRefraction", uiLiquidRefraction), 0.0f, 2.0f);
+        uiLiquidBevel = ImClamp(cfg.value("uiLiquidBevel", uiLiquidBevel), 2.0f, 40.0f);
+        uiLiquidDispersion = ImClamp(cfg.value("uiLiquidDispersion", uiLiquidDispersion), 0.0f, 1.0f);
+        uiLiquidRim = ImClamp(cfg.value("uiLiquidRim", uiLiquidRim), 0.0f, 2.0f);
+        uiLiquidTint = ImClamp(cfg.value("uiLiquidTint", uiLiquidTint), 0.0f, 1.0f);
+        uiLiquidVibrancy = ImClamp(cfg.value("uiLiquidVibrancy", uiLiquidVibrancy), 0.0f, 1.0f);
+        uiLiquidContrast = ImClamp(cfg.value("uiLiquidContrast", uiLiquidContrast), 0.0f, 1.0f);
+        uiLiquidMagnify = ImClamp(cfg.value("uiLiquidMagnify", uiLiquidMagnify), 0.0f, 0.3f);
+        uiLiquidFusion = ImClamp(cfg.value("uiLiquidFusion", uiLiquidFusion), 0.0f, 32.0f);
+        uiLiquidMouseLight = cfg.value("uiLiquidMouseLight", uiLiquidMouseLight);
+        uiLiquidHud = cfg.value("uiLiquidHud", uiLiquidHud);
+        uiLiquidCurvature = ImClamp(cfg.value("uiLiquidCurvature", uiLiquidCurvature), 0.0f, 1.0f);
+        uiLiquidBackgroundCurvature = ImClamp(cfg.value("uiLiquidBackgroundCurvature", uiLiquidBackgroundCurvature), 0.0f, 1.0f);
+        uiLiquidOpacity = ImClamp(cfg.value("uiLiquidOpacity", uiLiquidOpacity), 0.0f, 1.0f);
+        uiLiquidBrightness = ImClamp(cfg.value("uiLiquidBrightness", uiLiquidBrightness), 0.4f, 2.0f);
+        uiLiquidBlurScale = ImClamp(cfg.value("uiLiquidBlurScale", uiLiquidBlurScale), 0.0f, 3.0f);
+        uiLiquidControlRadius = ImClamp(cfg.value("uiLiquidControlRadius", uiLiquidControlRadius), 0.0f, 32.0f);
+        uiLiquidSurfaceRadius = ImClamp(cfg.value("uiLiquidSurfaceRadius", uiLiquidSurfaceRadius), 0.0f, 48.0f);
+        uiLiquidCustomTint = cfg.value("uiLiquidCustomTint", uiLiquidCustomTint);
+        uiLiquidBackground = cfg.value("uiLiquidBackground", uiLiquidBackground);
+        uiLiquidBackgroundLinked = cfg.value("uiLiquidBackgroundLinked", uiLiquidBackgroundLinked);
+        uiLiquidBackgroundStyle = ImClamp(cfg.value("uiLiquidBackgroundStyle", uiLiquidBackgroundStyle), 0, 2);
+        uiLiquidBackgroundOpacity = ImClamp(cfg.value("uiLiquidBackgroundOpacity", uiLiquidBackgroundOpacity), 0.0f, 1.0f);
+        uiLiquidBackgroundRefraction = ImClamp(cfg.value("uiLiquidBackgroundRefraction", uiLiquidBackgroundRefraction), 0.0f, 3.0f);
+        uiLiquidBackgroundBevel = ImClamp(cfg.value("uiLiquidBackgroundBevel", uiLiquidBackgroundBevel), 2.0f, 80.0f);
+        uiLiquidBackgroundDispersion = ImClamp(cfg.value("uiLiquidBackgroundDispersion", uiLiquidBackgroundDispersion), 0.0f, 1.0f);
+        uiLiquidBackgroundRim = ImClamp(cfg.value("uiLiquidBackgroundRim", uiLiquidBackgroundRim), 0.0f, 2.0f);
+        uiLiquidBackgroundTint = ImClamp(cfg.value("uiLiquidBackgroundTint", uiLiquidBackgroundTint), 0.0f, 1.0f);
+        uiLiquidBackgroundVibrancy = ImClamp(cfg.value("uiLiquidBackgroundVibrancy", uiLiquidBackgroundVibrancy), 0.0f, 1.0f);
+        uiLiquidBackgroundContrast = ImClamp(cfg.value("uiLiquidBackgroundContrast", uiLiquidBackgroundContrast), 0.0f, 1.0f);
+        uiLiquidBackgroundMagnify = ImClamp(cfg.value("uiLiquidBackgroundMagnify", uiLiquidBackgroundMagnify), 0.0f, 0.3f);
+        uiLiquidBackgroundBrightness = ImClamp(cfg.value("uiLiquidBackgroundBrightness", uiLiquidBackgroundBrightness), 0.4f, 2.0f);
+        uiLiquidBackgroundBlur = ImClamp(cfg.value("uiLiquidBackgroundBlur", uiLiquidBackgroundBlur), 0.0f, 60.0f);
+        uiLiquidBackgroundRadius = ImClamp(cfg.value("uiLiquidBackgroundRadius", uiLiquidBackgroundRadius), 0.0f, 64.0f);
+        uiLiquidBackgroundCustomTint = cfg.value("uiLiquidBackgroundCustomTint", uiLiquidBackgroundCustomTint);
+        colorFromJson("uiLiquidTintColor", uiLiquidTintColor);
+        colorFromJson("uiLiquidBackgroundTintColor", uiLiquidBackgroundTintColor);
+        uiGlassOpacity = ImClamp(cfg.value("uiGlassOpacity", uiGlassOpacity), 0.3f, 1.0f);
+        uiGlassBlur = cfg.value("uiGlassBlur", uiGlassBlur);
+        uiScale = ImClamp(cfg.value("uiScale", uiScale), 0.8f, 1.4f);
+        uiAnimations = cfg.value("uiAnimations", uiAnimations);
+        uiAnimSpeed = cfg.value("uiAnimSpeed", uiAnimSpeed);
+        PanelAnimApplyConfig();
+        uiBgStyle = ImClamp(cfg.value("uiBgStyle", uiBgStyle), 0, 7);
+        uiBgDotsDensity = cfg.value("uiBgDotsDensity", uiBgDotsDensity);
+        uiBgIntensity = cfg.value("uiBgIntensity", uiBgIntensity);
+        uiLayout = ImClamp(cfg.value("uiLayout", uiLayout), 0, 2);
+        cdWinScale = ImClamp(cfg.value("cdWinScale", cdWinScale), 0.6f, 1.0f);
+        cdOpacity = ImClamp(cfg.value("cdOpacity", cdOpacity), 0.3f, 1.0f);
+        cdColorMode = ImClamp(cfg.value("cdColorMode", cdColorMode), 0, 1);
+        cdColumns = ImClamp(cfg.value("cdColumns", cdColumns), 0, 2);
+        cdShowDesc = cfg.value("cdShowDesc", cdShowDesc);
+        cdX = cfg.value("cdX", cdX);
+        cdY = cfg.value("cdY", cdY);
+        cgWidthScale = ImClamp(cfg.value("cgWidthScale", cgWidthScale), 0.6f, 1.6f);
+        cgBubbleX = cfg.value("cgBubbleX", cgBubbleX);
+        cgBubbleY = cfg.value("cgBubbleY", cgBubbleY);
+        panelIconX = cfg.value("panelIconX", panelIconX);
+        panelIconY = cfg.value("panelIconY", panelIconY);
+        cgTextScale = ImClamp(cfg.value("cgTextScale", cgTextScale), 0.8f, 1.4f);
+        cgRowScale = ImClamp(cfg.value("cgRowScale", cgRowScale), 0.8f, 1.6f);
+        cgHeaderStyle = ImClamp(cfg.value("cgHeaderStyle", cgHeaderStyle), 0, 2);
+        cgBackdropDim = ImClamp(cfg.value("cgBackdropDim", cgBackdropDim), 0.0f, 0.85f);
+        if (cfg.contains("cgWindows") && cfg["cgWindows"].is_array()) {
+                const json& windows = cfg["cgWindows"];
+                for (int i = 0; i < 11 && i < (int)windows.size(); i++) {
+                        const json& w = windows[i];
+                        if (!w.is_array() || w.size() != 3) continue;
+                        if (w[0].is_number()) cgWindowX[i] = w[0].get<float>();
+                        if (w[1].is_number()) cgWindowY[i] = w[1].get<float>();
+                        if (w[2].is_boolean()) cgWindowCollapsed[i] = w[2].get<bool>();
+                }
+        }
+        uiBgImage = cfg.value("uiBgImage", uiBgImage);
+        uiBgImageOpacity = cfg.value("uiBgImageOpacity", uiBgImageOpacity);
+        uiBgVideo = cfg.value("uiBgVideo", uiBgVideo);
+        uiBgVideoOpacity = cfg.value("uiBgVideoOpacity", uiBgVideoOpacity);
+        uiBgVideoVolume = cfg.value("uiBgVideoVolume", uiBgVideoVolume);
+        uiTooltips = cfg.value("uiTooltips", uiTooltips);
+        uiSkipIntro = cfg.value("uiSkipIntro", uiSkipIntro);
+        uiDiscordShown = cfg.value("uiDiscordShown", uiDiscordShown);
+        uiFavorites = cfg.value("uiFavorites", uiFavorites);
+        notifEnabled = cfg.value("notifEnabled", notifEnabled);
+        telemetry = cfg.value("telemetry", telemetry);
+        notifDuration = cfg.value("notifDuration", notifDuration);
+        notifPosition = cfg.value("notifPosition", notifPosition);
+        watermarkStyle = cfg.value("watermarkStyle", watermarkStyle);
+        watermarkVersion = cfg.value("watermarkVersion", watermarkVersion);
+        hudWatermarkX = cfg.value("hudWatermarkX", hudWatermarkX);
+        hudWatermarkY = cfg.value("hudWatermarkY", hudWatermarkY);
+        hudCoordsDecimals = cfg.value("hudCoordsDecimals", hudCoordsDecimals);
+        hudFpsGraph = cfg.value("hudFpsGraph", hudFpsGraph);
+        hudFpsGraphX = cfg.value("hudFpsGraphX", hudFpsGraphX);
+        hudFpsGraphY = cfg.value("hudFpsGraphY", hudFpsGraphY);
+        hudFpsGraphSeconds = cfg.value("hudFpsGraphSeconds", hudFpsGraphSeconds);
+        hudArrayList = cfg.value("hudArrayList", hudArrayList);
+        hudArrayListX = cfg.value("hudArrayListX", hudArrayListX);
+        hudArrayListY = cfg.value("hudArrayListY", hudArrayListY);
+        visualColorMode = cfg.value("visualColorMode", visualColorMode);
+        colorFromJson("flowColorA", flowColorA);
+        colorFromJson("flowColorB", flowColorB);
+        flowSpeed = cfg.value("flowSpeed", flowSpeed);
+        espBoxStyle = cfg.value("espBoxStyle", espBoxStyle);
+        espThickness = cfg.value("espThickness", espThickness);
+        espOpacity = cfg.value("espOpacity", espOpacity);
+        espDistanceScale = cfg.value("espDistanceScale", espDistanceScale);
+        espHealthGradient = cfg.value("espHealthGradient", espHealthGradient);
+        espPaletteColor = cfg.value("espPaletteColor", espPaletteColor);
+        tracerThickness = cfg.value("tracerThickness", tracerThickness);
+        tracerGradient = cfg.value("tracerGradient", tracerGradient);
+        dmgSize = cfg.value("dmgSize", dmgSize);
+        dmgDuration = cfg.value("dmgDuration", dmgDuration);
+        dmgColorMode = cfg.value("dmgColorMode", dmgColorMode);
+        colorFromJson("dmgColor", dmgColor);
+        targetHud = cfg.value("targetHud", targetHud);
+        targetHudCompare = cfg.value("targetHudCompare", targetHudCompare);
+        targetHudTotems = cfg.value("targetHudTotems", targetHudTotems);
+        targetHudFollow = cfg.value("targetHudFollow", targetHudFollow);
+        targetHudRange = ImClamp(cfg.value("targetHudRange", targetHudRange), 3.0f, 30.0f);
+        hudTargetX = cfg.value("hudTargetX", hudTargetX);
+        hudTargetY = cfg.value("hudTargetY", hudTargetY);
+        itemCounter = cfg.value("itemCounter", itemCounter);
+        itemCounterVertical = cfg.value("itemCounterVertical", itemCounterVertical);
+        itemCounterHideZero = cfg.value("itemCounterHideZero", itemCounterHideZero);
+        hudItemsX = cfg.value("hudItemsX", hudItemsX);
+        hudItemsY = cfg.value("hudItemsY", hudItemsY);
+        espPops = cfg.value("espPops", espPops);
+        pearlTracker = cfg.value("pearlTracker", pearlTracker);
+        pearlPredict = cfg.value("pearlPredict", pearlPredict);
+        pearlOwner = cfg.value("pearlOwner", pearlOwner);
+        colorFromJson("pearlColor", pearlColor);
+        logSpot = cfg.value("logSpot", logSpot);
+        logSpotNotify = cfg.value("logSpotNotify", logSpotNotify);
+        logSpotMinutes = ImClamp(cfg.value("logSpotMinutes", logSpotMinutes), 1, 60);
+        colorFromJson("logSpotColor", logSpotColor);
+        waypoints = cfg.value("waypoints", waypoints);
+        waypointDistance = cfg.value("waypointDistance", waypointDistance);
+        if (cfg.contains("waypointList") && cfg["waypointList"].is_array()) {
+                waypointList.clear();
+                for (const json& w : cfg["waypointList"]) {
+                        if (!w.is_array() || w.size() != 7 || !w[0].is_string()) continue;
+                        bool numbers = true;
+                        for (int i = 1; i < 7; i++) numbers = numbers && w[i].is_number();
+                        if (!numbers) continue;
+                        Waypoint point;
+                        point.name = w[0].get<std::string>();
+                        point.x = w[1].get<float>();
+                        point.y = w[2].get<float>();
+                        point.z = w[3].get<float>();
+                        for (int i = 0; i < 3; i++) point.color[i] = ImClamp(w[4 + i].get<float>(), 0.0f, 1.0f);
+                        waypointList.push_back(point);
+                }
+        }
+        hudInfo = cfg.value("hudInfo", hudInfo);
+        hudInfoDirection = cfg.value("hudInfoDirection", hudInfoDirection);
+        hudInfoBps = cfg.value("hudInfoBps", hudInfoBps);
+        hudInfoX = cfg.value("hudInfoX", hudInfoX);
+        hudInfoY = cfg.value("hudInfoY", hudInfoY);
+        sessionHud = cfg.value("sessionHud", sessionHud);
+        hudSessionX = cfg.value("hudSessionX", hudSessionX);
+        hudSessionY = cfg.value("hudSessionY", hudSessionY);
+        chunkBorders = cfg.value("chunkBorders", chunkBorders);
+        screenTint = cfg.value("screenTint", screenTint);
+        if (cfg.contains("screenTintColor") && cfg["screenTintColor"].is_array() && cfg["screenTintColor"].size() == 4) {
+                for (int i = 0; i < 4; i++) {
+                        if (cfg["screenTintColor"][i].is_number()) screenTintColor[i] = ImClamp(cfg["screenTintColor"][i].get<float>(), 0.0f, 1.0f);
+                }
+        }
+        customText = cfg.value("customText", customText);
+        if (cfg.contains("customTextValue") && cfg["customTextValue"].is_string()) customTextValue = cfg["customTextValue"].get<std::string>();
+        customTextSize = ImClamp(cfg.value("customTextSize", customTextSize), 0.5f, 3.0f);
+        hudTextX = cfg.value("hudTextX", hudTextX);
+        hudTextY = cfg.value("hudTextY", hudTextY);
+        hudImage = cfg.value("hudImage", hudImage);
+        hudImageScale = ImClamp(cfg.value("hudImageScale", hudImageScale), 0.1f, 4.0f);
+        hudImageOpacity = ImClamp(cfg.value("hudImageOpacity", hudImageOpacity), 0.05f, 1.0f);
+        hudImageX = cfg.value("hudImageX", hudImageX);
+        hudImageY = cfg.value("hudImageY", hudImageY);
+        holeEsp = cfg.value("holeEsp", holeEsp);
+        holeEspFill = cfg.value("holeEspFill", holeEspFill);
+        holeEspOutline = cfg.value("holeEspOutline", holeEspOutline);
+        holeEspRadiusH = ImClamp(cfg.value("holeEspRadiusH", holeEspRadiusH), 1, 20);
+        holeEspRadiusV = ImClamp(cfg.value("holeEspRadiusV", holeEspRadiusV), 1, 10);
+        holeEspDistance = ImClamp(cfg.value("holeEspDistance", holeEspDistance), 10, 100);
+        holeEspHeight = ImClamp(cfg.value("holeEspHeight", holeEspHeight), 0.05f, 1.0f);
+        holeEspOpacity = ImClamp(cfg.value("holeEspOpacity", holeEspOpacity), 0.05f, 1.0f);
+        colorFromJson("holeBedrockColor", holeBedrockColor);
+        colorFromJson("holeObsidianColor", holeObsidianColor);
+        colorFromJson("holeMixedColor", holeMixedColor);
+        allEsp = cfg.value("allEsp", allEsp);
+        allEspPlayers = cfg.value("allEspPlayers", allEspPlayers);
+        allEspMobs = cfg.value("allEspMobs", allEspMobs);
+        allEspItems = cfg.value("allEspItems", allEspItems);
+        allEspXp = cfg.value("allEspXp", allEspXp);
+        allEspCrystals = cfg.value("allEspCrystals", allEspCrystals);
+        allEspTnt = cfg.value("allEspTnt", allEspTnt);
+        allEspBoats = cfg.value("allEspBoats", allEspBoats);
+        allEspMinecarts = cfg.value("allEspMinecarts", allEspMinecarts);
+        allEspMode = ImClamp(cfg.value("allEspMode", allEspMode), 0, 2);
+        allEspRadius = ImClamp(cfg.value("allEspRadius", allEspRadius), 16, 128);
+        allEspYRange = ImClamp(cfg.value("allEspYRange", allEspYRange), 8, 128);
+        allEspBudget = ImClamp(cfg.value("allEspBudget", allEspBudget), 1024, 32768);
+        allEspMaxBoxes = ImClamp(cfg.value("allEspMaxBoxes", allEspMaxBoxes), 50, 2000);
+        allEspOpacity = ImClamp(cfg.value("allEspOpacity", allEspOpacity), 0.0f, 1.0f);
+        noRender = cfg.value("noRender", noRender);
+        noRenderEntities = cfg.value("noRenderEntities", noRenderEntities);
+        noRenderBlockEntities = cfg.value("noRenderBlockEntities", noRenderBlockEntities);
+        noRenderParticles = cfg.value("noRenderParticles", noRenderParticles);
+        noRenderWeather = cfg.value("noRenderWeather", noRenderWeather);
+        {
+                std::lock_guard<std::mutex> lock(g_textMutex);
+                if (cfg.contains("allEspSelected") && cfg["allEspSelected"].is_array()) {
+                        allEspSelected.clear();
+                        for (const json& id : cfg["allEspSelected"]) {
+                                if (id.is_string()) allEspSelected.push_back(id.get<std::string>());
+                        }
+                }
+                if (cfg.contains("allEspCustom") && cfg["allEspCustom"].is_string()) allEspCustom = cfg["allEspCustom"].get<std::string>();
+        }
 
-	espPlatform = cfg.value("espPlatform", espPlatform);
-	espHealth = cfg.value("espHealth", espHealth);
-	espDistance = cfg.value("espDistance", espDistance);
-	espLine = cfg.value("espLine", espLine);
-	espBox = cfg.value("espBox", espBox);
-	espNametag = cfg.value("espNametag", espNametag);
-	esp = cfg.value("esp", esp);
-	espHealthBar = cfg.value("espHealthBar", espHealthBar);
-	espHealthColor = cfg.value("espHealthColor", espHealthColor);
-	espLineMode = cfg.value("espLineMode", espLineMode);
-	watermark = cfg.value("watermark", watermark);
-	watermarkFps = cfg.value("watermarkFps", watermarkFps);
-	watermarkTps = cfg.value("watermarkTps", watermarkTps);
-	watermarkCoords = cfg.value("watermarkCoords", watermarkCoords);
-	damageIndicators = cfg.value("damageIndicators", damageIndicators);
-	noCaveVignette = cfg.value("noCaveVignette", noCaveVignette);
-	noZombievillagers = cfg.value("noZombievillagers", noZombievillagers);
-	noZombiepiglins = cfg.value("noZombiepiglins", noZombiepiglins);
-	noWolfs = cfg.value("noWolfs", noWolfs);
-	noWanderingtraders = cfg.value("noWanderingtraders", noWanderingtraders);
-	noTurtles = cfg.value("noTurtles", noTurtles);
-	noTropicalfishes = cfg.value("noTropicalfishes", noTropicalfishes);
-	noTadpoles = cfg.value("noTadpoles", noTadpoles);
-	noStriders = cfg.value("noStriders", noStriders);
-	noSquids = cfg.value("noSquids", noSquids);
-	noSniffers = cfg.value("noSniffers", noSniffers);
-	noSheeps = cfg.value("noSheeps", noSheeps);
-	noSalmons = cfg.value("noSalmons", noSalmons);
-	noRabbits = cfg.value("noRabbits", noRabbits);
-	noPufferfishes = cfg.value("noPufferfishes", noPufferfishes);
-	noPiglins = cfg.value("noPiglins", noPiglins);
-	noPigs = cfg.value("noPigs", noPigs);
-	noParrots = cfg.value("noParrots", noParrots);
-	noPandas = cfg.value("noPandas", noPandas);
-	noOcelots = cfg.value("noOcelots", noOcelots);
-	noLlamas = cfg.value("noLlamas", noLlamas);
-	noHappyGhasts = cfg.value("noHappyGhasts", noHappyGhasts);
-	noGoats = cfg.value("noGoats", noGoats);
-	noGlowSquids = cfg.value("noGlowSquids", noGlowSquids);
-	noFrogs = cfg.value("noFrogs", noFrogs);
-	noFoxes = cfg.value("noFoxes", noFoxes);
-	noDolphins = cfg.value("noDolphins", noDolphins);
-	noCows = cfg.value("noCows", noCows);
-	noCopperGolems = cfg.value("noCopperGolems", noCopperGolems);
-	noCods = cfg.value("noCods", noCods);
-	noChickens = cfg.value("noChickens", noChickens);
-	noCats = cfg.value("noCats", noCats);
-	noCamels = cfg.value("noCamels", noCamels);
-	noBees = cfg.value("noBees", noBees);
-	noBats = cfg.value("noBats", noBats);
-	noAxolotls = cfg.value("noAxolotls", noAxolotls);
-	noArmadillos = cfg.value("noArmadillos", noArmadillos);
-	noAllays = cfg.value("noAllays", noAllays);
-	noDonkeys = cfg.value("noDonkeys", noDonkeys);
-	hurtCheck = cfg.value("hurtCheck", hurtCheck);
-	antiKnockback = cfg.value("antiKnockback", antiKnockback);
-	forceCreativeFly = cfg.value("forceCreativeFly", forceCreativeFly);
-	xrayBarrel = cfg.value("xrayBarrel", xrayBarrel);
+        espPlatform = cfg.value("espPlatform", espPlatform);
+        espHealth = cfg.value("espHealth", espHealth);
+        espDistance = cfg.value("espDistance", espDistance);
+        espLine = cfg.value("espLine", espLine);
+        espBox = cfg.value("espBox", espBox);
+        espNametag = cfg.value("espNametag", espNametag);
+        esp = cfg.value("esp", esp);
+        espHealthBar = cfg.value("espHealthBar", espHealthBar);
+        espHealthColor = cfg.value("espHealthColor", espHealthColor);
+        espLineMode = cfg.value("espLineMode", espLineMode);
+        watermark = cfg.value("watermark", watermark);
+        watermarkFps = cfg.value("watermarkFps", watermarkFps);
+        watermarkTps = cfg.value("watermarkTps", watermarkTps);
+        watermarkCoords = cfg.value("watermarkCoords", watermarkCoords);
+        damageIndicators = cfg.value("damageIndicators", damageIndicators);
+        noCaveVignette = cfg.value("noCaveVignette", noCaveVignette);
+        noZombievillagers = cfg.value("noZombievillagers", noZombievillagers);
+        noZombiepiglins = cfg.value("noZombiepiglins", noZombiepiglins);
+        noWolfs = cfg.value("noWolfs", noWolfs);
+        noWanderingtraders = cfg.value("noWanderingtraders", noWanderingtraders);
+        noTurtles = cfg.value("noTurtles", noTurtles);
+        noTropicalfishes = cfg.value("noTropicalfishes", noTropicalfishes);
+        noTadpoles = cfg.value("noTadpoles", noTadpoles);
+        noStriders = cfg.value("noStriders", noStriders);
+        noSquids = cfg.value("noSquids", noSquids);
+        noSniffers = cfg.value("noSniffers", noSniffers);
+        noSheeps = cfg.value("noSheeps", noSheeps);
+        noSalmons = cfg.value("noSalmons", noSalmons);
+        noRabbits = cfg.value("noRabbits", noRabbits);
+        noPufferfishes = cfg.value("noPufferfishes", noPufferfishes);
+        noPiglins = cfg.value("noPiglins", noPiglins);
+        noPigs = cfg.value("noPigs", noPigs);
+        noParrots = cfg.value("noParrots", noParrots);
+        noPandas = cfg.value("noPandas", noPandas);
+        noOcelots = cfg.value("noOcelots", noOcelots);
+        noLlamas = cfg.value("noLlamas", noLlamas);
+        noHappyGhasts = cfg.value("noHappyGhasts", noHappyGhasts);
+        noGoats = cfg.value("noGoats", noGoats);
+        noGlowSquids = cfg.value("noGlowSquids", noGlowSquids);
+        noFrogs = cfg.value("noFrogs", noFrogs);
+        noFoxes = cfg.value("noFoxes", noFoxes);
+        noDolphins = cfg.value("noDolphins", noDolphins);
+        noCows = cfg.value("noCows", noCows);
+        noCopperGolems = cfg.value("noCopperGolems", noCopperGolems);
+        noCods = cfg.value("noCods", noCods);
+        noChickens = cfg.value("noChickens", noChickens);
+        noCats = cfg.value("noCats", noCats);
+        noCamels = cfg.value("noCamels", noCamels);
+        noBees = cfg.value("noBees", noBees);
+        noBats = cfg.value("noBats", noBats);
+        noAxolotls = cfg.value("noAxolotls", noAxolotls);
+        noArmadillos = cfg.value("noArmadillos", noArmadillos);
+        noAllays = cfg.value("noAllays", noAllays);
+        noDonkeys = cfg.value("noDonkeys", noDonkeys);
+        hurtCheck = cfg.value("hurtCheck", hurtCheck);
+        antiKnockback = cfg.value("antiKnockback", antiKnockback);
+        forceCreativeFly = cfg.value("forceCreativeFly", forceCreativeFly);
+        xrayBarrel = cfg.value("xrayBarrel", xrayBarrel);
     xrayObsidian = cfg.value("xrayObsidian", xrayObsidian);
-	xrayDiamond = cfg.value("xrayDiamond", xrayDiamond);
+        xrayDiamond = cfg.value("xrayDiamond", xrayDiamond);
     xrayIron = cfg.value("xrayIron", xrayIron);
     xrayGold = cfg.value("xrayGold", xrayGold);
     xrayCoal = cfg.value("xrayCoal", xrayCoal);
@@ -2120,24 +2125,24 @@ void applyConfig() {
     xrayAmethyst = cfg.value("xrayAmethyst", xrayAmethyst);
     xrayNetherite = cfg.value("xrayNetherite", xrayNetherite);
     xrayQuartz = cfg.value("xrayQuartz", xrayQuartz);
-	noIronGolem = cfg.value("noIronGolem", noIronGolem);
-	noSnowMan = cfg.value("noSnowMan", noSnowMan);
-	noVillagers = cfg.value("noVillagers", noVillagers);
-	noHorses = cfg.value("noHorses", noHorses);
-	xrayDefault = cfg.value("xrayDefault", xrayDefault);
-	maxAutoClickTick = cfg.value("maxAutoClickTick", maxAutoClickTick);
-	autoClicker = cfg.value("autoClicker", autoClicker);
-	noJumpDelay = cfg.value("noJumpDelay", noJumpDelay);
-	strafe = cfg.value("strafe", strafe);
-	damageFly = cfg.value("damageFly", damageFly);
-	emulateNativeAttack = cfg.value("emulateNativeAttack", emulateNativeAttack);
-	creativeFly = cfg.value("creativeFly", creativeFly);
-	useGeyserCooldown = cfg.value("useGeyserCooldown", useGeyserCooldown);
-	showPaperdoll = cfg.value("showPaperdoll", showPaperdoll);
-	noBlur = cfg.value("noBlur", noBlur);
-	noEmoteCooldown = cfg.value("noEmoteCooldown", noEmoteCooldown);
-	antiBlind = cfg.value("antiBlind", antiBlind);
-	hotkey_numpad_0 = cfg.value("hotkey_numpad_0", hotkey_numpad_0);
+        noIronGolem = cfg.value("noIronGolem", noIronGolem);
+        noSnowMan = cfg.value("noSnowMan", noSnowMan);
+        noVillagers = cfg.value("noVillagers", noVillagers);
+        noHorses = cfg.value("noHorses", noHorses);
+        xrayDefault = cfg.value("xrayDefault", xrayDefault);
+        maxAutoClickTick = cfg.value("maxAutoClickTick", maxAutoClickTick);
+        autoClicker = cfg.value("autoClicker", autoClicker);
+        noJumpDelay = cfg.value("noJumpDelay", noJumpDelay);
+        strafe = cfg.value("strafe", strafe);
+        damageFly = cfg.value("damageFly", damageFly);
+        emulateNativeAttack = cfg.value("emulateNativeAttack", emulateNativeAttack);
+        creativeFly = cfg.value("creativeFly", creativeFly);
+        useGeyserCooldown = cfg.value("useGeyserCooldown", useGeyserCooldown);
+        showPaperdoll = cfg.value("showPaperdoll", showPaperdoll);
+        noBlur = cfg.value("noBlur", noBlur);
+        noEmoteCooldown = cfg.value("noEmoteCooldown", noEmoteCooldown);
+        antiBlind = cfg.value("antiBlind", antiBlind);
+        hotkey_numpad_0 = cfg.value("hotkey_numpad_0", hotkey_numpad_0);
     hotkey_numpad_1 = cfg.value("hotkey_numpad_1", hotkey_numpad_1);
     hotkey_numpad_2 = cfg.value("hotkey_numpad_2", hotkey_numpad_2);
     hotkey_numpad_3 = cfg.value("hotkey_numpad_3", hotkey_numpad_3);
@@ -2147,7 +2152,7 @@ void applyConfig() {
     hotkey_numpad_7 = cfg.value("hotkey_numpad_7", hotkey_numpad_7);
     hotkey_numpad_8 = cfg.value("hotkey_numpad_8", hotkey_numpad_8);
     hotkey_numpad_9 = cfg.value("hotkey_numpad_9", hotkey_numpad_9);
-	hotkey_Q = cfg.value("hotkey_Q", hotkey_Q);
+        hotkey_Q = cfg.value("hotkey_Q", hotkey_Q);
     hotkey_W = cfg.value("hotkey_W", hotkey_W);
     hotkey_E = cfg.value("hotkey_E", hotkey_E);
     hotkey_R = cfg.value("hotkey_R", hotkey_R);
@@ -2173,45 +2178,45 @@ void applyConfig() {
     hotkey_B = cfg.value("hotkey_B", hotkey_B);
     hotkey_N = cfg.value("hotkey_N", hotkey_N);
     hotkey_M = cfg.value("hotkey_M", hotkey_M);
-	panic = cfg.value("panic", panic);
-	fogState = cfg.value("fogState", fogState);
-	botList = cfg.value("botList", botList);
-	friendList = cfg.value("friendList", friendList);
-	hitBoxValue = cfg.value("hitBoxValue", hitBoxValue);
-	hitBox = cfg.value("hitBox", hitBox);
-	derp = cfg.value("derp", derp);
-	step = cfg.value("step", step);
-	rotationsRange = cfg.value("rotationsRange", rotationsRange);
-	antiBot = cfg.value("antiBot", antiBot);
-	playerNear = cfg.value("playerNear", playerNear);
-	offsetTextPlayerNearPosX = cfg.value("offsetTextPlayerNearPosX", offsetTextPlayerNearPosX);
-	offsetTextPlayerNearPosY = cfg.value("offsetTextPlayerNearPosY", offsetTextPlayerNearPosY);
-	hotkeyVolumeUp = cfg.value("hotkeyVolumeUp", hotkeyVolumeUp);
-	hotkeyVolumeDown = cfg.value("hotkeyVolumeDown", hotkeyVolumeDown);
-	hotkeyBack = cfg.value("hotkeyBack", hotkeyBack);
-	antiInvis = cfg.value("antiInvis", antiInvis);
-	auraType = cfg.value("auraType", auraType);
-	deathPosition = cfg.value("deathPosition", deathPosition);
-	targetLock = cfg.value("targetLock", targetLock);
-	rotations = cfg.value("rotations", rotations);
-	playerDeathPosX = cfg.value("playerDeathPosX", playerDeathPosX);
-	playerDeathPosY = cfg.value("playerDeathPosY", playerDeathPosY);
-	playerDeathPosZ = cfg.value("playerDeathPosZ", playerDeathPosZ);
-	offsetTextPosY = cfg.value("offsetTextPosY", offsetTextPosY);
-	offsetTextPosX = cfg.value("offsetTextPosX", offsetTextPosX);
-	showPosition = cfg.value("showPosition", showPosition);
-	antiFireball = cfg.value("antiFireball", antiFireball);
-	ladderFly = cfg.value("ladderFly", ladderFly);
-	maxMobAuraTick = cfg.value("maxMobAuraTick", maxMobAuraTick);
-	mobAuraRange = cfg.value("mobAuraRange", mobAuraRange);
-	mobAura = cfg.value("mobAura", mobAura);
-	killItems = cfg.value("killItems", killItems);
-	myMaxPlayers = cfg.value("myMaxPlayers", myMaxPlayers);
-	alwaysSprinting = cfg.value("alwaysSprinting", alwaysSprinting);
-	maxKillTick = cfg.value("maxKillTick", maxKillTick);
-	swing = cfg.value("swing", swing);
+        panic = cfg.value("panic", panic);
+        fogState = cfg.value("fogState", fogState);
+        botList = cfg.value("botList", botList);
+        friendList = cfg.value("friendList", friendList);
+        hitBoxValue = cfg.value("hitBoxValue", hitBoxValue);
+        hitBox = cfg.value("hitBox", hitBox);
+        derp = cfg.value("derp", derp);
+        step = cfg.value("step", step);
+        rotationsRange = cfg.value("rotationsRange", rotationsRange);
+        antiBot = cfg.value("antiBot", antiBot);
+        playerNear = cfg.value("playerNear", playerNear);
+        offsetTextPlayerNearPosX = cfg.value("offsetTextPlayerNearPosX", offsetTextPlayerNearPosX);
+        offsetTextPlayerNearPosY = cfg.value("offsetTextPlayerNearPosY", offsetTextPlayerNearPosY);
+        hotkeyVolumeUp = cfg.value("hotkeyVolumeUp", hotkeyVolumeUp);
+        hotkeyVolumeDown = cfg.value("hotkeyVolumeDown", hotkeyVolumeDown);
+        hotkeyBack = cfg.value("hotkeyBack", hotkeyBack);
+        antiInvis = cfg.value("antiInvis", antiInvis);
+        auraType = cfg.value("auraType", auraType);
+        deathPosition = cfg.value("deathPosition", deathPosition);
+        targetLock = cfg.value("targetLock", targetLock);
+        rotations = cfg.value("rotations", rotations);
+        playerDeathPosX = cfg.value("playerDeathPosX", playerDeathPosX);
+        playerDeathPosY = cfg.value("playerDeathPosY", playerDeathPosY);
+        playerDeathPosZ = cfg.value("playerDeathPosZ", playerDeathPosZ);
+        offsetTextPosY = cfg.value("offsetTextPosY", offsetTextPosY);
+        offsetTextPosX = cfg.value("offsetTextPosX", offsetTextPosX);
+        showPosition = cfg.value("showPosition", showPosition);
+        antiFireball = cfg.value("antiFireball", antiFireball);
+        ladderFly = cfg.value("ladderFly", ladderFly);
+        maxMobAuraTick = cfg.value("maxMobAuraTick", maxMobAuraTick);
+        mobAuraRange = cfg.value("mobAuraRange", mobAuraRange);
+        mobAura = cfg.value("mobAura", mobAura);
+        killItems = cfg.value("killItems", killItems);
+        myMaxPlayers = cfg.value("myMaxPlayers", myMaxPlayers);
+        alwaysSprinting = cfg.value("alwaysSprinting", alwaysSprinting);
+        maxKillTick = cfg.value("maxKillTick", maxKillTick);
+        swing = cfg.value("swing", swing);
     killAura = cfg.value("killAura", killAura);
-	killRange = cfg.value("killRange", killRange);
+        killRange = cfg.value("killRange", killRange);
     fullBright = cfg.value("fullBright", fullBright);
     fogEnable = cfg.value("fogEnable", fogEnable);
     fastDrop = cfg.value("fastDrop", fastDrop);
@@ -2765,66 +2770,66 @@ void applyConfig() {
     visibleColor.y = cfg.value("visibleColor.y", visibleColor.y);
     visibleColor.z = cfg.value("visibleColor.z", visibleColor.z);
 
-	// v24
-	offhandInstantPop = cfg.value("offhandInstantPop", offhandInstantPop);
-	kaSwitchMode = ImClamp(cfg.value("kaSwitchMode", kaSwitchMode), 0, 2);
-	kaRainMode = cfg.value("kaRainMode", kaRainMode);
-	kaAutoTrident = cfg.value("kaAutoTrident", kaAutoTrident);
-	timer = cfg.value("timer", timer);
-	timerTps = ImClamp(cfg.value("timerTps", timerTps), 1, 60);
-	timerMode = ImClamp(cfg.value("timerMode", timerMode), 0, 1);
-	timerMaxBalance = ImClamp(cfg.value("timerMaxBalance", timerMaxBalance), 1, 40);
-	timerResyncDamage = cfg.value("timerResyncDamage", timerResyncDamage);
-	welcomer = cfg.value("welcomer", welcomer);
-	welcomerLeave = cfg.value("welcomerLeave", welcomerLeave);
-	welcomerPublic = cfg.value("welcomerPublic", welcomerPublic);
-	welcomerRandom = cfg.value("welcomerRandom", welcomerRandom);
-	welcomerFriendsOnly = cfg.value("welcomerFriendsOnly", welcomerFriendsOnly);
-	welcomerCooldown = ImClamp(cfg.value("welcomerCooldown", welcomerCooldown), 1, 60);
-	alAlign = ImClamp(cfg.value("alAlign", alAlign), 0, 2);
-	alSort = ImClamp(cfg.value("alSort", alSort), 0, 2);
-	alColorMode = ImClamp(cfg.value("alColorMode", alColorMode), 0, 2);
-	alBarStyle = ImClamp(cfg.value("alBarStyle", alBarStyle), 0, 3);
-	colorFromJson("alColor", alColor);
-	alBgOpacity = ImClamp(cfg.value("alBgOpacity", alBgOpacity), 0.0f, 1.0f);
-	alTextScale = ImClamp(cfg.value("alTextScale", alTextScale), 0.6f, 1.8f);
-	alShadow = cfg.value("alShadow", alShadow);
-	alSuffix = cfg.value("alSuffix", alSuffix);
-	alLowercase = cfg.value("alLowercase", alLowercase);
-	alAnimate = cfg.value("alAnimate", alAnimate);
-	alHideVisuals = cfg.value("alHideVisuals", alHideVisuals);
-	alHidden = cfg.value("alHidden", alHidden);
-	effectsHud = cfg.value("effectsHud", effectsHud);
-	effectsHudIcons = cfg.value("effectsHudIcons", effectsHudIcons);
-	effectsHudColors = cfg.value("effectsHudColors", effectsHudColors);
-	effectsHudVertical = cfg.value("effectsHudVertical", effectsHudVertical);
-	effectsHudBlink = cfg.value("effectsHudBlink", effectsHudBlink);
-	effectsHudScale = ImClamp(cfg.value("effectsHudScale", effectsHudScale), 0.5f, 2.5f);
-	hudEffectsX = cfg.value("hudEffectsX", hudEffectsX);
-	hudEffectsY = cfg.value("hudEffectsY", hudEffectsY);
-	armorHud = cfg.value("armorHud", armorHud);
-	armorHudVertical = cfg.value("armorHudVertical", armorHudVertical);
-	armorHudDurability = cfg.value("armorHudDurability", armorHudDurability);
-	armorHudHands = cfg.value("armorHudHands", armorHudHands);
-	armorHudScale = ImClamp(cfg.value("armorHudScale", armorHudScale), 0.5f, 2.5f);
-	hudArmorX = cfg.value("hudArmorX", hudArmorX);
-	hudArmorY = cfg.value("hudArmorY", hudArmorY);
-	uiRounding = ImClamp(cfg.value("uiRounding", uiRounding), 0.0f, 16.0f);
-	uiHudShadow = cfg.value("uiHudShadow", uiHudShadow);
-	{
-		std::lock_guard<std::mutex> lock(g_textMutex);
-		auto readList = [](const char* key, std::vector<std::string>& out) {
-			if (!cfg.contains(key) || !cfg[key].is_array()) return;
-			out.clear();
-			for (const json& item : cfg[key]) {
-				if (item.is_string()) out.push_back(item.get<std::string>());
-			}
-		};
-		readList("welcomerJoinMessages", welcomerJoinMessages);
-		readList("welcomerLeaveMessages", welcomerLeaveMessages);
-		if (cfg.contains("watermarkText") && cfg["watermarkText"].is_string()) watermarkText = cfg["watermarkText"].get<std::string>();
-	}
-	MsLoadAll(cfg);  // modulos con tabla de ajustes (modsettings_gatyo.h)
+        // v24
+        offhandInstantPop = cfg.value("offhandInstantPop", offhandInstantPop);
+        kaSwitchMode = ImClamp(cfg.value("kaSwitchMode", kaSwitchMode), 0, 2);
+        kaRainMode = cfg.value("kaRainMode", kaRainMode);
+        kaAutoTrident = cfg.value("kaAutoTrident", kaAutoTrident);
+        timer = cfg.value("timer", timer);
+        timerTps = ImClamp(cfg.value("timerTps", timerTps), 1, 60);
+        timerMode = ImClamp(cfg.value("timerMode", timerMode), 0, 1);
+        timerMaxBalance = ImClamp(cfg.value("timerMaxBalance", timerMaxBalance), 1, 40);
+        timerResyncDamage = cfg.value("timerResyncDamage", timerResyncDamage);
+        welcomer = cfg.value("welcomer", welcomer);
+        welcomerLeave = cfg.value("welcomerLeave", welcomerLeave);
+        welcomerPublic = cfg.value("welcomerPublic", welcomerPublic);
+        welcomerRandom = cfg.value("welcomerRandom", welcomerRandom);
+        welcomerFriendsOnly = cfg.value("welcomerFriendsOnly", welcomerFriendsOnly);
+        welcomerCooldown = ImClamp(cfg.value("welcomerCooldown", welcomerCooldown), 1, 60);
+        alAlign = ImClamp(cfg.value("alAlign", alAlign), 0, 2);
+        alSort = ImClamp(cfg.value("alSort", alSort), 0, 2);
+        alColorMode = ImClamp(cfg.value("alColorMode", alColorMode), 0, 2);
+        alBarStyle = ImClamp(cfg.value("alBarStyle", alBarStyle), 0, 3);
+        colorFromJson("alColor", alColor);
+        alBgOpacity = ImClamp(cfg.value("alBgOpacity", alBgOpacity), 0.0f, 1.0f);
+        alTextScale = ImClamp(cfg.value("alTextScale", alTextScale), 0.6f, 1.8f);
+        alShadow = cfg.value("alShadow", alShadow);
+        alSuffix = cfg.value("alSuffix", alSuffix);
+        alLowercase = cfg.value("alLowercase", alLowercase);
+        alAnimate = cfg.value("alAnimate", alAnimate);
+        alHideVisuals = cfg.value("alHideVisuals", alHideVisuals);
+        alHidden = cfg.value("alHidden", alHidden);
+        effectsHud = cfg.value("effectsHud", effectsHud);
+        effectsHudIcons = cfg.value("effectsHudIcons", effectsHudIcons);
+        effectsHudColors = cfg.value("effectsHudColors", effectsHudColors);
+        effectsHudVertical = cfg.value("effectsHudVertical", effectsHudVertical);
+        effectsHudBlink = cfg.value("effectsHudBlink", effectsHudBlink);
+        effectsHudScale = ImClamp(cfg.value("effectsHudScale", effectsHudScale), 0.5f, 2.5f);
+        hudEffectsX = cfg.value("hudEffectsX", hudEffectsX);
+        hudEffectsY = cfg.value("hudEffectsY", hudEffectsY);
+        armorHud = cfg.value("armorHud", armorHud);
+        armorHudVertical = cfg.value("armorHudVertical", armorHudVertical);
+        armorHudDurability = cfg.value("armorHudDurability", armorHudDurability);
+        armorHudHands = cfg.value("armorHudHands", armorHudHands);
+        armorHudScale = ImClamp(cfg.value("armorHudScale", armorHudScale), 0.5f, 2.5f);
+        hudArmorX = cfg.value("hudArmorX", hudArmorX);
+        hudArmorY = cfg.value("hudArmorY", hudArmorY);
+        uiRounding = ImClamp(cfg.value("uiRounding", uiRounding), 0.0f, 16.0f);
+        uiHudShadow = cfg.value("uiHudShadow", uiHudShadow);
+        {
+                std::lock_guard<std::mutex> lock(g_textMutex);
+                auto readList = [](const char* key, std::vector<std::string>& out) {
+                        if (!cfg.contains(key) || !cfg[key].is_array()) return;
+                        out.clear();
+                        for (const json& item : cfg[key]) {
+                                if (item.is_string()) out.push_back(item.get<std::string>());
+                        }
+                };
+                readList("welcomerJoinMessages", welcomerJoinMessages);
+                readList("welcomerLeaveMessages", welcomerLeaveMessages);
+                if (cfg.contains("watermarkText") && cfg["watermarkText"].is_string()) watermarkText = cfg["watermarkText"].get<std::string>();
+        }
+        MsLoadAll(cfg);  // modulos con tabla de ajustes (modsettings_gatyo.h)
 }
 
 // Valores por defecto de todas las claves, capturados al arrancar antes de
@@ -2832,42 +2837,42 @@ void applyConfig() {
 json g_defaultCfg;
 
 void captureDefaultConfig() {
-	storeConfig();
-	g_defaultCfg = cfg;
+        storeConfig();
+        g_defaultCfg = cfg;
 }
 
 // Aplica los defaults solo de las claves indicadas.
 void applyDefaults(const char* const* keys, int count) {
-	json partial = json::object();
-	for (int i = 0; i < count; i++) {
-		if (g_defaultCfg.contains(keys[i])) partial[keys[i]] = g_defaultCfg[keys[i]];
-	}
-	cfg = partial;
-	applyConfig();
+        json partial = json::object();
+        for (int i = 0; i < count; i++) {
+                if (g_defaultCfg.contains(keys[i])) partial[keys[i]] = g_defaultCfg[keys[i]];
+        }
+        cfg = partial;
+        applyConfig();
 }
 
 // Claves nuevas de la version 4 (Gatyo).
 static const char* const kConfigKeysV4[] = {
-	"uiLang", "uiTheme", "uiAccent", "uiManualBg", "uiManualPanel", "uiManualBorder", "uiManualText",
-	"uiManualMuted", "uiManualSecondary", "uiManualOff", "uiGlassOpacity", "uiGlassBlur", "uiScale",
-	"uiAnimations", "uiAnimSpeed", "uiBgDotsDensity", "uiBgImage", "uiBgImageOpacity",
-	"uiTooltips", "uiSkipIntro", "uiFavorites", "notifEnabled", "notifDuration", "notifPosition",
-	"watermarkStyle", "watermarkVersion", "hudWatermarkX", "hudWatermarkY", "hudCoordsDecimals",
-	"hudFpsGraph", "hudFpsGraphX", "hudFpsGraphY", "hudFpsGraphSeconds", "hudArrayList",
-	"hudArrayListX", "hudArrayListY", "visualColorMode", "flowColorA", "flowColorB", "flowSpeed",
-	"espBoxStyle", "espThickness", "espOpacity", "espDistanceScale", "espHealthGradient",
-	"espPaletteColor", "tracerThickness", "tracerGradient", "dmgSize", "dmgDuration", "dmgColorMode",
-	"dmgColor",
+        "uiLang", "uiTheme", "uiAccent", "uiManualBg", "uiManualPanel", "uiManualBorder", "uiManualText",
+        "uiManualMuted", "uiManualSecondary", "uiManualOff", "uiGlassOpacity", "uiGlassBlur", "uiScale",
+        "uiAnimations", "uiAnimSpeed", "uiBgDotsDensity", "uiBgImage", "uiBgImageOpacity",
+        "uiTooltips", "uiSkipIntro", "uiFavorites", "notifEnabled", "notifDuration", "notifPosition",
+        "watermarkStyle", "watermarkVersion", "hudWatermarkX", "hudWatermarkY", "hudCoordsDecimals",
+        "hudFpsGraph", "hudFpsGraphX", "hudFpsGraphY", "hudFpsGraphSeconds", "hudArrayList",
+        "hudArrayListX", "hudArrayListY", "visualColorMode", "flowColorA", "flowColorB", "flowSpeed",
+        "espBoxStyle", "espThickness", "espOpacity", "espDistanceScale", "espHealthGradient",
+        "espPaletteColor", "tracerThickness", "tracerGradient", "dmgSize", "dmgDuration", "dmgColorMode",
+        "dmgColor",
 };
 
 // Claves nuevas de la version 5 (fondos y ClickGUI).
 static const char* const kConfigKeysV5[] = {
-	"uiBgStyle", "uiBgIntensity", "uiLayout", "cgWidthScale", "cgBubbleX", "cgBubbleY", "cgWindows",
+        "uiBgStyle", "uiBgIntensity", "uiLayout", "cgWidthScale", "cgBubbleX", "cgBubbleY", "cgWindows",
 };
 
 // Claves nuevas de la version 6 (ajustes de apariencia del ClickGUI).
 static const char* const kConfigKeysV6[] = {
-	"cgTextScale", "cgRowScale", "cgHeaderStyle", "cgBackdropDim",
+        "cgTextScale", "cgRowScale", "cgHeaderStyle", "cgBackdropDim",
 };
 
 // Version 7: el ancho de ventanas del ClickGUI paso de unidades fijas (que no
@@ -2876,161 +2881,161 @@ static const char* const kConfigKeysV7[] = {"cgWidthScale"};
 
 // Version 8: Fly y BypassFly de GatoClient.
 static const char* const kConfigKeysV8[] = {
-	"gatoFly", "bypassFly", "flyDynamic", "flyAntiKick", "flyHSpeed", "flyVSpeed", "flyGlide", "flyHDynamic",
-	"flyVDynamic", "flyKickInterval", "flyKickAmount", "bfInitialH", "bfInitialV", "bfInitBypH", "bfInitBypV",
-	"bfFinalH", "bfFinalV", "bfFinalBypH", "bfFinalBypV", "bfGlide", "bfReleaseDelay", "bfDescentSpeed",
-	"bfDescentHorizontal", "bfOnlyShift",
+        "gatoFly", "bypassFly", "flyDynamic", "flyAntiKick", "flyHSpeed", "flyVSpeed", "flyGlide", "flyHDynamic",
+        "flyVDynamic", "flyKickInterval", "flyKickAmount", "bfInitialH", "bfInitialV", "bfInitBypH", "bfInitBypV",
+        "bfFinalH", "bfFinalV", "bfFinalBypH", "bfFinalBypV", "bfGlide", "bfReleaseDelay", "bfDescentSpeed",
+        "bfDescentHorizontal", "bfOnlyShift",
 };
 
 // Version 9: GatoAuraX y FOV sin limite de GatoClient.
 static const char* const kConfigKeysV9[] = {
-	"gatoAuraX", "gaxHurttime", "gaxAttackMobs", "gaxRandomizeHit", "gaxTargetVisualize", "gaxNoSwing",
-	"gaxMoveCamera", "gaxTargetMode", "gaxInterval", "gaxMultiplier", "gaxRotationMode", "gaxHitChance",
-	"gaxRange", "gaxVertOffset", "gaxEclipseLead", "gaxTvColor", "customFov", "customFovValue",
+        "gatoAuraX", "gaxHurttime", "gaxAttackMobs", "gaxRandomizeHit", "gaxTargetVisualize", "gaxNoSwing",
+        "gaxMoveCamera", "gaxTargetMode", "gaxInterval", "gaxMultiplier", "gaxRotationMode", "gaxHitChance",
+        "gaxRange", "gaxVertOffset", "gaxEclipseLead", "gaxTvColor", "customFov", "customFovValue",
 };
 
 // Version 10: subir/bajar el vuelo con botones (mirar pasa a ser opcional) y Offhand.
 static const char* const kConfigKeysV10[] = {
-	"flyLookControl", "offhand", "offhandSmart", "offhandSurroundOnly", "offhandItem", "offhandDelay",
-	"offhandSwapTotem", "offhandSwapShield",
+        "flyLookControl", "offhand", "offhandSmart", "offhandSurroundOnly", "offhandItem", "offhandDelay",
+        "offhandSwapTotem", "offhandSwapShield",
 };
 
 // Version 11: modulo Chat y botones en pantalla.
 static const char* const kConfigKeysV11[] = {
-	"chatModule", "chatGreenText", "chatClientSuffix", "chatFancy", "chatFakeName", "chatPrefixTag",
-	"chatPrefixUpper", "chatPrefixLower", "chatPrefixNums", "chatSuffixTag", "chatSuffixUpper",
-	"chatSuffixLower", "chatSuffixNums", "chatPrefixLength", "chatSuffixLength", "chatFakeNameValue",
-	"chatClientName", "screenButtons", "screenButtonScale", "screenButtonOpacity", "screenButtonsLocked",
+        "chatModule", "chatGreenText", "chatClientSuffix", "chatFancy", "chatFakeName", "chatPrefixTag",
+        "chatPrefixUpper", "chatPrefixLower", "chatPrefixNums", "chatSuffixTag", "chatSuffixUpper",
+        "chatSuffixLower", "chatSuffixNums", "chatPrefixLength", "chatSuffixLength", "chatFakeNameValue",
+        "chatClientName", "screenButtons", "screenButtonScale", "screenButtonOpacity", "screenButtonsLocked",
 };
 
 // Version 13: visuales portados de GatoClient (TargetHUD, ItemCounter, PearlTracker, LogSpot,
 // Waypoints, info, sesion, bordes de chunk, tinte, texto e imagen).
 static const char* const kConfigKeysV13[] = {
-	"targetHud", "targetHudCompare", "targetHudTotems", "targetHudFollow", "targetHudRange", "hudTargetX", "hudTargetY",
-	"itemCounter", "itemCounterVertical", "itemCounterHideZero", "hudItemsX", "hudItemsY", "espPops",
-	"pearlTracker", "pearlPredict", "pearlOwner", "pearlColor", "logSpot", "logSpotNotify", "logSpotMinutes",
-	"logSpotColor", "waypoints", "waypointDistance", "waypointList", "hudInfo", "hudInfoDirection", "hudInfoBps",
-	"hudInfoX", "hudInfoY", "sessionHud", "hudSessionX", "hudSessionY", "chunkBorders", "screenTint",
-	"screenTintColor", "customText", "customTextValue", "customTextSize", "hudTextX", "hudTextY", "hudImage",
-	"hudImageScale", "hudImageOpacity", "hudImageX", "hudImageY",
+        "targetHud", "targetHudCompare", "targetHudTotems", "targetHudFollow", "targetHudRange", "hudTargetX", "hudTargetY",
+        "itemCounter", "itemCounterVertical", "itemCounterHideZero", "hudItemsX", "hudItemsY", "espPops",
+        "pearlTracker", "pearlPredict", "pearlOwner", "pearlColor", "logSpot", "logSpotNotify", "logSpotMinutes",
+        "logSpotColor", "waypoints", "waypointDistance", "waypointList", "hudInfo", "hudInfoDirection", "hudInfoBps",
+        "hudInfoX", "hudInfoY", "sessionHud", "hudSessionX", "hudSessionY", "chunkBorders", "screenTint",
+        "screenTintColor", "customText", "customTextValue", "customTextSize", "hudTextX", "hudTextY", "hudImage",
+        "hudImageScale", "hudImageOpacity", "hudImageX", "hudImageY",
 };
 
 // Version 14: la suite de cristales completa (AutoCrystal, AutoCrystalX,
 // CrystalPlacer, CrystalHelper, AntiCrystal, CrystalChams) entra con sus
 // defaults en configs viejas.
 static const char* const kConfigKeysV14[] = {
-	"autoCrystal", "acPriority", "acWhileEating", "acBreak", "acInhibit", "acBreakDelay", "acBreakRange",
-	"acMultitask", "acBuildSpeed", "acPlace", "acPlaceDelay", "acPlaceRange", "acPacketPlace", "acPacketAttack",
-	"acProximity", "acEnemyDamage", "acSelfDamage", "acSwitch", "acAlternate", "acMultiPlace", "acIDPredict",
-	"acIDDelay", "acKASync", "acPostDelay", "acRotate", "acSelf", "acRender", "acSlide", "acSlideSpeed",
-	"acDamageText", "acFade", "acFadeDuration", "acFlat", "acFillColor", "acLineColor", "acTextColor",
-	"autoCrystalX", "acxPlace", "acxPacketPlace", "acxBreak", "acxPlaceDelay", "acxBreakDelay", "acxEatStop",
-	"acxSync", "acxSyncDelay", "acxTargetRange", "acxPlaceRange", "acxBreakRange", "acxProximity",
-	"acxEnemyDamage", "acxSelfDamage", "acxMinDamage", "acxPriority", "acxPhase", "acxMultitask", "acxJava",
-	"acxRotate", "acxTerrain", "acxPacketTerrain", "acxAirPlace", "acxBlocksPerTick", "acxTerrainProx",
-	"acxTerrainDelay", "acxSwitch", "acxAlternate", "acxPlaceCount", "acxSpread", "acxWasteAmount", "acxSelf", "acxIDPredict", "acxIDDelay", "acxIDPackets", "acxIDDamage",
-	"acxDynamic", "acxPredictTicks", "acxVelWeight", "acxIntercept", "acxRender", "acxLerp", "acxSpeed",
-	"acxDamageText", "acxFade", "acxFadeDuration", "acxFlat", "acxFillColor", "acxLineColor", "acxTextColor",
-	"crystalPlacer", "crystalHelper",
-	"antiCrystal", "antiCrystalReduceY", "antiCrystalReduceXZ", "antiCrystalHorizontal", "antiCrystalMotionSpoof",
-	"antiCrystalFeetOnly",
-	"crystalChams", "crystalChamsRotateSpeed", "crystalChamsBobSpeed", "crystalChamsBobAmount", "crystalChamsScale",
-	"crystalChamsFancy", "crystalChamsFade", "crystalChamsFadeDuration", "crystalChamsFillColor",
-	"crystalChamsLineColor",
+        "autoCrystal", "acPriority", "acWhileEating", "acBreak", "acInhibit", "acBreakDelay", "acBreakRange",
+        "acMultitask", "acBuildSpeed", "acPlace", "acPlaceDelay", "acPlaceRange", "acPacketPlace", "acPacketAttack",
+        "acProximity", "acEnemyDamage", "acSelfDamage", "acSwitch", "acAlternate", "acMultiPlace", "acIDPredict",
+        "acIDDelay", "acKASync", "acPostDelay", "acRotate", "acSelf", "acRender", "acSlide", "acSlideSpeed",
+        "acDamageText", "acFade", "acFadeDuration", "acFlat", "acFillColor", "acLineColor", "acTextColor",
+        "autoCrystalX", "acxPlace", "acxPacketPlace", "acxBreak", "acxPlaceDelay", "acxBreakDelay", "acxEatStop",
+        "acxSync", "acxSyncDelay", "acxTargetRange", "acxPlaceRange", "acxBreakRange", "acxProximity",
+        "acxEnemyDamage", "acxSelfDamage", "acxMinDamage", "acxPriority", "acxPhase", "acxMultitask", "acxJava",
+        "acxRotate", "acxTerrain", "acxPacketTerrain", "acxAirPlace", "acxBlocksPerTick", "acxTerrainProx",
+        "acxTerrainDelay", "acxSwitch", "acxAlternate", "acxPlaceCount", "acxSpread", "acxWasteAmount", "acxSelf", "acxIDPredict", "acxIDDelay", "acxIDPackets", "acxIDDamage",
+        "acxDynamic", "acxPredictTicks", "acxVelWeight", "acxIntercept", "acxRender", "acxLerp", "acxSpeed",
+        "acxDamageText", "acxFade", "acxFadeDuration", "acxFlat", "acxFillColor", "acxLineColor", "acxTextColor",
+        "crystalPlacer", "crystalHelper",
+        "antiCrystal", "antiCrystalReduceY", "antiCrystalReduceXZ", "antiCrystalHorizontal", "antiCrystalMotionSpoof",
+        "antiCrystalFeetOnly",
+        "crystalChams", "crystalChamsRotateSpeed", "crystalChamsBobSpeed", "crystalChamsBobAmount", "crystalChamsScale",
+        "crystalChamsFancy", "crystalChamsFade", "crystalChamsFadeDuration", "crystalChamsFillColor",
+        "crystalChamsLineColor",
 };
 
 // Version 15: HoleESP, AllESP y NoRender de GatoClient.
 static const char* const kConfigKeysV15[] = {
-	"holeEsp", "holeEspFill", "holeEspOutline", "holeEspRadiusH", "holeEspRadiusV", "holeEspDistance",
-	"holeEspHeight", "holeEspOpacity", "holeBedrockColor", "holeObsidianColor", "holeMixedColor",
-	"allEsp", "allEspPlayers", "allEspMobs", "allEspItems", "allEspXp", "allEspCrystals", "allEspTnt",
-	"allEspBoats", "allEspMinecarts", "allEspMode", "allEspRadius", "allEspYRange", "allEspBudget",
-	"allEspMaxBoxes", "allEspOpacity", "allEspSelected", "allEspCustom",
-	"noRender", "noRenderEntities", "noRenderBlockEntities", "noRenderParticles", "noRenderWeather",
+        "holeEsp", "holeEspFill", "holeEspOutline", "holeEspRadiusH", "holeEspRadiusV", "holeEspDistance",
+        "holeEspHeight", "holeEspOpacity", "holeBedrockColor", "holeObsidianColor", "holeMixedColor",
+        "allEsp", "allEspPlayers", "allEspMobs", "allEspItems", "allEspXp", "allEspCrystals", "allEspTnt",
+        "allEspBoats", "allEspMinecarts", "allEspMode", "allEspRadius", "allEspYRange", "allEspBudget",
+        "allEspMaxBoxes", "allEspOpacity", "allEspSelected", "allEspCustom",
+        "noRender", "noRenderEntities", "noRenderBlockEntities", "noRenderParticles", "noRenderWeather",
 };
 
 // Version 16: SelfTrap.
 static const char* const kConfigKeysV16[] = {
-	"selfTrap", "selfTrapHeight", "selfTrapThickness", "selfTrapNetherite", "selfTrapRoof", "selfTrapCorners",
-	"selfTrapBlocksPerTick", "selfTrapSwitch",
+        "selfTrap", "selfTrapHeight", "selfTrapThickness", "selfTrapNetherite", "selfTrapRoof", "selfTrapCorners",
+        "selfTrapBlocksPerTick", "selfTrapSwitch",
 };
 
 // Version 17: Surround y Platform.
 static const char* const kConfigKeysV17[] = {
-	"surround", "surroundBlocksPerTick", "surroundDelay", "surroundFloor", "surroundSupport", "surroundCorners",
-	"surroundNetherite", "surroundEatStop", "surroundJumpDisable", "surroundCenter", "surroundBreakCrystals",
-	"surroundRotate", "surroundSwitch", "surroundRender", "surroundFade", "surroundFillColor", "surroundLineColor",
-	"platform", "platformRadius", "platformBlocksPerTick", "platformDelay", "platformSupport", "platformProximity",
+        "surround", "surroundBlocksPerTick", "surroundDelay", "surroundFloor", "surroundSupport", "surroundCorners",
+        "surroundNetherite", "surroundEatStop", "surroundJumpDisable", "surroundCenter", "surroundBreakCrystals",
+        "surroundRotate", "surroundSwitch", "surroundRender", "surroundFade", "surroundFillColor", "surroundLineColor",
+        "platform", "platformRadius", "platformBlocksPerTick", "platformDelay", "platformSupport", "platformProximity",
 };
 
 // Version 18: PacketMine, AutoTrap, AutoAnchor, AutoBed y AutoCity.
 static const char* const kConfigKeysV18[] = {
-	"packetMine", "pmType", "pmSpeed", "pmRange", "pmSwitch", "pmDelay", "pmContinueReset", "pmContinueDelay",
-	"pmRetryDelay", "pmMultitask", "pmRender",
-	"autoTrap", "autoTrapRange", "autoTrapTargets", "autoTrapBlocksPerTick", "autoTrapDelay", "autoTrapHeight",
-	"autoTrapRoof", "autoTrapFloor", "autoTrapCorners", "autoTrapSupport", "autoTrapNetherite", "autoTrapEatStop",
-	"autoTrapRotate", "autoTrapSwitch", "autoTrapRender", "autoTrapFade", "autoTrapFillColor", "autoTrapLineColor",
-	"autoAnchor", "aaTargetRange", "aaPlaceRange", "aaProximity", "aaEnemyDamage", "aaSelfDamage", "aaPriority",
-	"aaDelay", "aaSwitch", "aaEatStop", "aaRotate", "aaRender", "aaFade",
-	"autoBed", "abTargetRange", "abPlaceRange", "abProximity", "abEnemyDamage", "abSelfDamage", "abPriority",
-	"abDelay", "abSwitch", "abEatStop", "abRotate", "abRender", "abFade",
-	"autoCity", "ctRange", "ctReach", "ctMode", "ctEnclosed", "ctBurrow", "ctEnemyDamage", "ctSelfDamage",
-	"ctPlaceAt", "ctHit", "ctSwitch", "ctEatStop", "ctRender", "blastFillColor", "blastLineColor",
+        "packetMine", "pmType", "pmSpeed", "pmRange", "pmSwitch", "pmDelay", "pmContinueReset", "pmContinueDelay",
+        "pmRetryDelay", "pmMultitask", "pmRender",
+        "autoTrap", "autoTrapRange", "autoTrapTargets", "autoTrapBlocksPerTick", "autoTrapDelay", "autoTrapHeight",
+        "autoTrapRoof", "autoTrapFloor", "autoTrapCorners", "autoTrapSupport", "autoTrapNetherite", "autoTrapEatStop",
+        "autoTrapRotate", "autoTrapSwitch", "autoTrapRender", "autoTrapFade", "autoTrapFillColor", "autoTrapLineColor",
+        "autoAnchor", "aaTargetRange", "aaPlaceRange", "aaProximity", "aaEnemyDamage", "aaSelfDamage", "aaPriority",
+        "aaDelay", "aaSwitch", "aaEatStop", "aaRotate", "aaRender", "aaFade",
+        "autoBed", "abTargetRange", "abPlaceRange", "abProximity", "abEnemyDamage", "abSelfDamage", "abPriority",
+        "abDelay", "abSwitch", "abEatStop", "abRotate", "abRender", "abFade",
+        "autoCity", "ctRange", "ctReach", "ctMode", "ctEnclosed", "ctBurrow", "ctEnemyDamage", "ctSelfDamage",
+        "ctPlaceAt", "ctHit", "ctSwitch", "ctEatStop", "ctRender", "blastFillColor", "blastLineColor",
 };
 
 // Version 19: estilo del render de los cinco.
 static const char* const kConfigKeysV19[] = {
-	"fxSlide", "fxSlideSpeed", "fxText", "fxPulse", "fxShaded", "fxShockwave", "fxTextColor", "pmStartColor", "pmEndColor",
+        "fxSlide", "fxSlideSpeed", "fxText", "fxPulse", "fxShaded", "fxShockwave", "fxTextColor", "pmStartColor", "pmEndColor",
 };
 
 // Version 20: Charms (pop, muerte y golpe).
 static const char* const kConfigKeysV20[] = {
-	"charms", "charmsPop", "charmsDeath", "charmsHit", "charmsSelf", "charmsFriends", "charmsRainbow",
-	"charmsPopDuration", "charmsPopRise", "charmsPopExpand", "charmsPopGlow", "charmsPopFill", "charmsPopLine",
-	"charmsDeathMode", "charmsDeathDuration", "charmsDeathSize", "charmsDeathColor",
-	"charmsHitMode", "charmsHitCount", "charmsHitSize", "charmsHitSpeed", "charmsHitDuration",
-	"charmsHitDamageOnly", "charmsHitMobs", "charmsHitColor",
+        "charms", "charmsPop", "charmsDeath", "charmsHit", "charmsSelf", "charmsFriends", "charmsRainbow",
+        "charmsPopDuration", "charmsPopRise", "charmsPopExpand", "charmsPopGlow", "charmsPopFill", "charmsPopLine",
+        "charmsDeathMode", "charmsDeathDuration", "charmsDeathSize", "charmsDeathColor",
+        "charmsHitMode", "charmsHitCount", "charmsHitSize", "charmsHitSpeed", "charmsHitDuration",
+        "charmsHitDamageOnly", "charmsHitMobs", "charmsHitColor",
 };
 
 // Version 21: +999 Aura, Switch y tridente de GatoAuraX, AutoHotbar, Nametags
 // y las frases propias del Chat.
 static const char* const kConfigKeysV21[] = {
-	"gaxSwitchMode", "gaxAutoTrident", "gaxRainMode",
-	"plus999Aura", "p9Hurttime", "p9TargetVisualize", "p9NoSwing", "p9AutoTrident", "p9RainMode", "p9MoveCamera",
-	"p9TargetMode", "p9Interval", "p9Multiplier", "p9RotationMode", "p9SwitchMode", "p9Range", "p9VertOffset", "p9TvColor",
-	"autoHotbar", "autoHotbarDelay", "autoHotbarItems", "autoHotbarSlots",
-	"nametags", "ntArmor", "ntSelf", "ntDynamic", "ntHealth", "ntColoredNames", "ntMode", "ntOpacity", "ntTextSize",
-	"ntRectColor",
-	"chatCustomBefore", "chatCustomAfter", "chatCustomRandom", "chatBeforePhrases", "chatAfterPhrases",
+        "gaxSwitchMode", "gaxAutoTrident", "gaxRainMode",
+        "plus999Aura", "p9Hurttime", "p9TargetVisualize", "p9NoSwing", "p9AutoTrident", "p9RainMode", "p9MoveCamera",
+        "p9TargetMode", "p9Interval", "p9Multiplier", "p9RotationMode", "p9SwitchMode", "p9Range", "p9VertOffset", "p9TvColor",
+        "autoHotbar", "autoHotbarDelay", "autoHotbarItems", "autoHotbarSlots",
+        "nametags", "ntArmor", "ntSelf", "ntDynamic", "ntHealth", "ntColoredNames", "ntMode", "ntOpacity", "ntTextSize",
+        "ntRectColor",
+        "chatCustomBefore", "chatCustomAfter", "chatCustomRandom", "chatBeforePhrases", "chatAfterPhrases",
 };
 
 // Version 22: ViewModel y SwingSpeed.
 static const char* const kConfigKeysV22[] = {
-	"viewModel", "swingSpeed", "swingDuration", "vmMainPos", "vmMainRot", "vmMainScale", "vmOffPos", "vmOffRot", "vmOffScale",
+        "viewModel", "swingSpeed", "swingDuration", "vmMainPos", "vmMainRot", "vmMainScale", "vmOffPos", "vmOffRot", "vmOffScale",
 };
 
 // Version 23: ShulkerPreview.
 static const char* const kConfigKeysV23[] = {
-	"shulkerPreview", "spTint", "spPosition", "spOpacity", "spScale",
+        "shulkerPreview", "spTint", "spPosition", "spOpacity", "spScale",
 };
 
 // Version 24: switch del KillAura, Offhand instantaneo, Timer, Welcomer, HUD de
 // efectos y de armadura, estilo de la lista de modulos y apariencia extra.
 static const char* const kConfigKeysV24[] = {
-	"offhandInstantPop", "kaSwitchMode", "kaRainMode", "kaAutoTrident",
-	"timer", "timerTps", "timerMode", "timerMaxBalance", "timerResyncDamage",
-	"welcomer", "welcomerLeave", "welcomerPublic", "welcomerRandom", "welcomerFriendsOnly", "welcomerCooldown",
-	"welcomerJoinMessages", "welcomerLeaveMessages",
-	"alAlign", "alSort", "alColorMode", "alBarStyle", "alColor", "alBgOpacity", "alTextScale", "alShadow",
-	"alSuffix", "alLowercase", "alAnimate", "alHideVisuals", "watermarkText",
-	"effectsHud", "effectsHudIcons", "effectsHudColors", "effectsHudVertical", "effectsHudBlink", "effectsHudScale",
-	"hudEffectsX", "hudEffectsY", "armorHud", "armorHudVertical", "armorHudDurability", "armorHudHands",
-	"armorHudScale", "hudArmorX", "hudArmorY", "uiRounding", "uiHudShadow",
+        "offhandInstantPop", "kaSwitchMode", "kaRainMode", "kaAutoTrident",
+        "timer", "timerTps", "timerMode", "timerMaxBalance", "timerResyncDamage",
+        "welcomer", "welcomerLeave", "welcomerPublic", "welcomerRandom", "welcomerFriendsOnly", "welcomerCooldown",
+        "welcomerJoinMessages", "welcomerLeaveMessages",
+        "alAlign", "alSort", "alColorMode", "alBarStyle", "alColor", "alBgOpacity", "alTextScale", "alShadow",
+        "alSuffix", "alLowercase", "alAnimate", "alHideVisuals", "watermarkText",
+        "effectsHud", "effectsHudIcons", "effectsHudColors", "effectsHudVertical", "effectsHudBlink", "effectsHudScale",
+        "hudEffectsX", "hudEffectsY", "armorHud", "armorHudVertical", "armorHudDurability", "armorHudHands",
+        "armorHudScale", "hudArmorX", "hudArmorY", "uiRounding", "uiHudShadow",
 };
 
 // Version 25: ajustes de las rots rapidas de Abysm en GatoAuraX.
 static const char* const kConfigKeysV25[] = {
-	"gaxFastTurbo", "gaxFastLockDeg", "gaxAbysmMaxSpeed", "gaxAbysmHumanize", "gaxAstralWobble",
+        "gaxFastTurbo", "gaxFastLockDeg", "gaxAbysmMaxSpeed", "gaxAbysmHumanize", "gaxAstralWobble",
 };
 
 // Version 26: optional Apple material; older profiles start with it disabled.
@@ -3048,8 +3053,11 @@ static const char* const kConfigKeysV28[] = {"uiLiquidCurvature", "uiLiquidBackg
 
 // Version 29: la Mente de GatoAuraX.
 static const char* const kConfigKeysV29[] = {
-	"gaxMindExplore", "gaxMindLearn", "gaxMindTiming", "gaxMindTargeting", "gaxMindEdgeSafe", "gaxMindMove",
+        "gaxMindExplore", "gaxMindLearn", "gaxMindTiming", "gaxMindTargeting", "gaxMindEdgeSafe", "gaxMindMove",
 };
+
+// Version 30: icono flotante que reemplaza la barra plegada del Panel.
+static const char* const kConfigKeysV30[] = {"panelIconX", "panelIconY"};
 
 bool loadConfig(std::string path){
     json incoming;
@@ -3221,6 +3229,11 @@ bool loadConfig(std::string path){
     if (version < 29) {
         json loaded = cfg;
         applyMissingDefaults(kConfigKeysV29, IM_ARRAYSIZE(kConfigKeysV29));
+        cfg = loaded;
+    }
+    if (version < 30) {
+        json loaded = cfg;
+        applyMissingDefaults(kConfigKeysV30, IM_ARRAYSIZE(kConfigKeysV30));
         cfg = loaded;
     }
     storeConfig();
