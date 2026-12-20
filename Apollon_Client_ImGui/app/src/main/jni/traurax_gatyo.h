@@ -1,11 +1,17 @@
 #pragma once
 #include "ModuleBase/Module.h"
+#include "Vec2.h"
 #include <vector>
 #include <random>
 #include <map>
 #include <deque>
 #include <cstdint>
 #include <mutex>
+
+// Helpers del port: en este cliente el Actor no expone stateVector/aabbShape/
+// rotation como miembros; GatoAuraX (gatoaurax_gatyo.h, incluido antes en
+// main.cpp) ya traduce esos componentes con GaxPos/GaxVel/GaxAABB/GaxYaw.
+static Vec3<float> trV3(const GaxV3& v) { return Vec3<float>(v.x, v.y, v.z); }
 
 // TR Aura X — puerto de Gatyo
 // Preserva modos: 0 None, 1 Instant, 2 Linear, 3 Smooth, 4 Sigmoid, 5 Bezier, 6 Humanized, 7 Alpha, 8 Cubic, 9 Sine, 10 Spring, 11 Adaptive, 12 FrontSmooth, 13 Aegis, 14 Ragnarok, 15 Fenrir, 16 Eclipse
@@ -182,7 +188,7 @@ static const MsItem kTrAuraXItems[] = {
     MsBool("trRingFade", &trRingFade, "Fade|Fade", "Degradado.|Fade."),
     MsFloat("trRingFadeOpacity", &trRingFadeOpacity, 0.f, 100.f, "Fade Opacity|Fade Opacity", "Opacidad.|Opacity."),
     MsFloat("trAnimSpeed", &trAnimSpeed, 5.f, 200.f, "Anim Speed|Anim Speed", "Velocidad anim.|Anim speed."),
-    MsColor("trRenderColor", trRenderColor, "Color|Color", "Color anillo.|Ring color.")
+    MsColor("trRenderColor", trRenderColor, "Color|Color", TrShowFixed)
 };
 
 // Declaracion de status callback
@@ -216,6 +222,13 @@ namespace TrAuraXRots {
         return p;
     }
 
+    inline float yawDelta(float from, float to) {
+        float d = to - from;
+        while (d > 180.0f) d -= 360.0f;
+        while (d < -180.0f) d += 360.0f;
+        return d;
+    }
+
     // Estructura de contexto para las rotaciones
     struct TrRotCtx {
         Vec2<float>* rotOut = nullptr;
@@ -238,6 +251,8 @@ namespace TrAuraXRots {
         uint16_t prevHurtT = 0, prevHurtLp = 0;
         float mult = 1.0f, hitFactor = 1.0f;
         std::deque<uint8_t> hitRing;
+        Vec2<float> agRot;
+        bool agHasRot = false;
         void reset() {
             lastTarget = nullptr;
             rx = ry = rz = {0};
@@ -248,6 +263,8 @@ namespace TrAuraXRots {
             prevHurtT = prevHurtLp = 0;
             mult = 1.0f; hitFactor = 1.0f;
             hitRing.clear();
+            agRot = Vec2<float>(0.f, 0.f);
+            agHasRot = false;
         }
     };
     static AgState g_trAg;
@@ -302,17 +319,17 @@ namespace TrAuraXRots {
     static AnubisTracker g_trRagnarok, g_trFenrir, g_trEclipse;
 
     static bool updateAndPredict(AnubisTracker& tr, Actor* target, LocalPlayer* lp, Vec3<float>& outPredFeet, float& outW, float& outH, Vec3<float>& outEye) {
-        if (!target || !lp || !target->stateVector || !target->aabbShape) return false;
+        if (!target || !lp) return false;
         if (tr.lastActor != target) tr.reset(target);
         tr.tick++;
 
-        outEye = lp->getEyePos();
-        const AABB& bb = target->aabbShape->aabb;
+        outEye = trV3(GaxPos(lp));
+        const GaxBox& bb = GaxAABB(target);
         outW = std::max(0.2f, bb.upper.x - bb.lower.x);
         outH = std::max(0.5f, bb.upper.y - bb.lower.y);
 
         Vec3<float> feetNow((bb.lower.x + bb.upper.x) * 0.5f, bb.lower.y, (bb.lower.z + bb.upper.z) * 0.5f);
-        Vec3<float> svVel = target->stateVector->velocity;
+        Vec3<float> svVel = trV3(GaxVel(target));
 
         // Paso limpio (si stateVector->velocity viene en cero en jugadores remotos, usamos delta de AABB)
         Vec3<float> step = svVel;
@@ -607,23 +624,21 @@ namespace TrAuraXRots {
     }
 
     static void Aegis(TrRotCtx& c, Actor* target, LocalPlayer* lp, const Vec2<float>& curRot) {
-        if (!target || !target->stateVector || !target->rotation || !target->aabbShape)
-            return;
-        if (!lp->stateVector || !lp->rotation)
+        if (!target || !lp)
             return;
 
-        const Vec3<float> Cpos = lp->stateVector->pos;
-        const Vec3<float> Cvel = lp->stateVector->velocity;
-        const Vec3<float> Apos = target->stateVector->pos;
-        const Vec3<float> Avel = target->stateVector->velocity;
+        const Vec3<float> Cpos = trV3(GaxPos(lp));
+        const Vec3<float> Cvel = trV3(GaxVel(lp));
+        const Vec3<float> Apos = trV3(GaxPos(target));
+        const Vec3<float> Avel = trV3(GaxVel(target));
 
         const float Cx = Cpos.x, Cy = Cpos.y, Cz = Cpos.z;
         const float eyeY = Cy + 1.62f;
         const float Cf3 = Cvel.x, Cf4 = Cvel.y, Cf5 = Cvel.z;
         const float Af0 = Apos.x, Af1 = Apos.y, Af2 = Apos.z;
         const float Af3 = Avel.x, Af4 = Avel.y, Af5 = Avel.z;
-        const float tYaw = target->rotation->presentRot.y;
-        const uint16_t hurtT = (uint16_t)TargetUtil::safeGetHurtTime(target);
+        const float tYaw = GaxYaw(target);
+        const uint16_t hurtT = (uint16_t)((Mob*)target)->getHurtTime();
 
         if (target != g_trAg.lastTarget) {
             g_trAg.rx.pos = Af0; g_trAg.rx.f1 = Af3; g_trAg.rx.f2 = 0.0f;
@@ -642,7 +657,7 @@ namespace TrAuraXRots {
             g_trAg.lastTarget = target;
         }
 
-        const uint16_t lpHurtT = (uint16_t)lp->getHurtTime();
+        const uint16_t lpHurtT = (uint16_t)((Mob*)lp)->getHurtTime();
         if (hurtT > 0 && g_trAg.prevHurtT == 0) { g_trAg.hurtCountA++; g_trAg.hurtCountB = 0; }
         if (lpHurtT > 0 && g_trAg.prevHurtLp == 0) { g_trAg.hurtCountB++; g_trAg.hurtCountA = 0; }
         g_trAg.prevHurtT = hurtT;
@@ -738,7 +753,7 @@ namespace TrAuraXRots {
         if (step > trAgMaxStep) step = trAgMaxStep;
         else if (step < trAgMinStep) step = trAgMinStep;
 
-        const bool flag = trAgNoVertical || target->onGround();
+        const bool flag = trAgNoVertical || std::fabs(GaxVel(target).y) < 0.01f;
         float offX = g_trAg.rx.f1, offY = g_trAg.ry.f1, offZ = g_trAg.rz.f1;
         if (bestCorr > 0.5f && period > 0) {
             float v = (bestCorr - 0.5f) * 2.0f;
@@ -755,7 +770,7 @@ namespace TrAuraXRots {
         Vec3<float> pred;
         agIntegratePath(pred, posI, offI, step, flag);
 
-        const AABB& box = target->aabbShape->aabb;
+        const GaxBox& box = GaxAABB(target);
         const float halfWx = (box.upper.x - box.lower.x) * 0.5f;
         const float halfWz = (box.upper.z - box.lower.z) * 0.5f;
 
@@ -815,30 +830,26 @@ namespace TrAuraXRots {
     // del target, cambiando de esquina cada alphaCornerTicks ticks. El resultado es
     // una rotacion que "dibuja" un rectangulo sobre el cuerpo del enemigo.
     static void Alpha(TrRotCtx& c, Actor* target, LocalPlayer* lp, int tick) {
-        const Vec3<float> eyePos = lp->getEyePos();
+        const Vec3<float> eyePos = trV3(GaxPos(lp));
 
-        Vec3<float> targetPos = target->getPos();
-        float height = 1.8f;
-        float width = 0.6f;
+        const GaxBox& box = GaxAABB(target);
+        Vec3<float> targetPos((box.lower.x + box.upper.x) * 0.5f,
+                              (box.lower.y + box.upper.y) * 0.5f,
+                              (box.lower.z + box.upper.z) * 0.5f);
+        float height = std::max(0.5f, box.upper.y - box.lower.y);
+        float width = std::max(0.2f, box.upper.x - box.lower.x);
 
-        if (target->aabbShape) {
-            const AABB& box = target->aabbShape->aabb;
-            targetPos = box.getCenter();
-            height = box.upper.y - box.lower.y;
-            width = box.upper.x - box.lower.x;
-        }
-
-        if (prediction && target->stateVector) {
-            const Vec3<float>& vel = target->stateVector->velocity;
+        if (trPrediction) {
+            const Vec3<float> vel = trV3(GaxVel(target));
             targetPos = targetPos.add(Vec3<float>{
-                vel.x * float(predictionTicks),
+                vel.x * float(trPredictionTicks),
                 0.f,
-                vel.z * float(predictionTicks)
+                vel.z * float(trPredictionTicks)
             });
         }
 
-        const float boxSize = width * alphaBoxX;
-        const float boxHeight = height * alphaBoxY;
+        const float boxSize = width * trAlphaBoxX;
+        const float boxHeight = height * trAlphaBoxY;
 
         Vec3<float> forward = targetPos.sub(eyePos);
         if (forward.magnitude() < 0.001f)
@@ -853,7 +864,7 @@ namespace TrAuraXRots {
         const float offsetZ = right.z * boxSize;
 
         Vec3<float> point = targetPos;
-        switch ((alphaTick / std::max(1, alphaCornerTicks)) % 4) {
+        switch ((tick / std::max(1, trAlphaCornerTicks)) % 4) {
             case 0:
                 point.x -= offsetX;
                 point.y += boxHeight;
@@ -880,20 +891,21 @@ namespace TrAuraXRots {
         while (rot.y > 180.f) rot.y -= 360.f;
         while (rot.y < -180.f) rot.y += 360.f;
         rot.x = std::clamp(rot.x, -90.f, 90.f);
-        writeRot(c, rot.x, rot.y, rot.z);
+        *c.rotOut = rot;
+        if (c.headYaw) *c.headYaw = rot.y;
     }
 
     // FrontSmooth: port de rotFrontStrafe de +999aura. El destino es el mismo
     // (orbita si te mueves cerca, sway por target si estas quieto, prediccion con
     // lead si esta lejos) pero el recorrido hasta ese destino lo hace el motor
     // Smooth, asi que la orbita se ve como un giro continuo suave en vez de saltos.
-    static void FrontSmooth(TrRotCtx& c, Actor* target, LocalPlayer* lp, const Vec2<float>& curRot, std::map<Actor*, float>& fsYawMap) {
-        if (!target || !target->stateVector || !lp->stateVector)
+    static void FrontSmooth(TrRotCtx& c, Actor* target, LocalPlayer* lp, const Vec2<float>& curRot, std::map<Actor*, float>& fsYaw) {
+        if (!target || !lp)
             return;
 
-        Vec3<float> myPos = lp->getPos();
-        const Vec3<float> tPos = target->getPos();
-        const Vec3<float> tVel = target->stateVector->velocity;
+        Vec3<float> myPos = trV3(GaxPos(lp));
+        const Vec3<float> tPos = trV3(GaxPos(target));
+        const Vec3<float> tVel = trV3(GaxVel(target));
 
         const Vec3<float> d = tPos.sub(myPos);
         const float dist = std::sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
@@ -902,17 +914,17 @@ namespace TrAuraXRots {
         float pitch = curRot.x;
         float yaw = curRot.y;
 
-        if (dist <= fsReach) {
-            const bool moving = Game::isKeyDown('W') || Game::isKeyDown('A') ||
-                               Game::isKeyDown('S') || Game::isKeyDown('D');
+        if (dist <= trFsReach) {
+            const bool moving = GaxKey(kGaxKeyW) || GaxKey(kGaxKeyA) ||
+                                GaxKey(kGaxKeyS) || GaxKey(kGaxKeyD);
 
             if (moving) {
                 // orbitando alrededor del target mientras te mueves.
                 // La fase sale del reloj absoluto (no se acumula), asi que da igual
                 // si se recalcula por tick o por frame: nunca acelera ni se desfasa.
-                const float t = (float)(TimerUtil::getTime<milliseconds>() * 0.001) * fsOrbitSpeed;
-                const float ox = std::cos(t) * fsOrbitRadius + d.x;
-                const float oz = std::sin(t) * fsOrbitRadius + d.z;
+                const float t = (float)GaxClock() * trFsOrbitSpeed;
+                const float ox = std::cos(t) * trFsOrbitRadius + d.x;
+                const float oz = std::sin(t) * trFsOrbitRadius + d.z;
                 const float dist2 = std::sqrt(ox * ox + d.y * d.y + oz * oz);
                 if (dist2 > 0.001f) {
                     pitch = std::asin(d.y / dist2) * -57.295776f;
@@ -926,10 +938,10 @@ namespace TrAuraXRots {
                 const float yawPrev = (it != fsYaw.end()) ? it->second : yawNow;
 
                 float phase = yawDelta(yawPrev, yawNow);
-                phase = (phase * fsPhaseMul + yawNow) * 0.0174533f;
+                phase = (phase * trFsPhaseMul + yawNow) * 0.0174533f;
 
-                const float px = d.x - std::sin(phase) * fsSwayRadius;
-                const float pz = d.z + std::cos(phase) * fsSwayRadius;
+                const float px = d.x - std::sin(phase) * trFsSwayRadius;
+                const float pz = d.z + std::cos(phase) * trFsSwayRadius;
                 const float dist2 = std::sqrt(px * px + d.y * d.y + pz * pz);
                 if (dist2 > 0.001f) {
                     pitch = std::asin(d.y / dist2) * -57.295776f;
@@ -941,8 +953,8 @@ namespace TrAuraXRots {
             // prediccion lineal: solo si se aleja/acerca hacia nosotros (dot > 0)
             const float dot = (d.x / dist) * tVel.x + (d.y / dist) * tVel.y + (d.z / dist) * tVel.z;
             if (dot > 0.f) {
-                const float px = tPos.x + tVel.x * (dist * fsPredictK) + tVel.x * fsLeadX;
-                const float pz = tPos.z + tVel.z * (dist * fsPredictK);
+                const float px = tPos.x + tVel.x * (dist * trFsPredictK) + tVel.x * trFsLeadX;
+                const float pz = tPos.z + tVel.z * (dist * trFsPredictK);
                 const Vec3<float> aim{ px, tPos.y, pz };
                 const Vec3<float> diff = aim.sub(myPos);
                 const float len = diff.magnitude();
@@ -1030,6 +1042,8 @@ void TrAuraXCalculateRotation(LocalPlayer* lp, Actor* target, Vec2<float>& outRo
             break;
     }
 }
+
+}  // namespace TrAuraXRots
 
 
 // ... (remaining hooks)
