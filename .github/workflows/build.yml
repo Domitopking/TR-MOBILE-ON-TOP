@@ -64,13 +64,11 @@ jobs:
         run: |
           curl -L --fail --retry 3 --user-agent "GitHubActions" \
             -o apktool.jar \
-            "https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool.jar"
+            "https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar"
 
       - name: Download uber-apk-signer.jar
         run: |
-          curl -L --fail --retry 3 --user-agent "GitHubActions" \
-            -o uber-apk-signer.jar \
-            "https://github.com/patrickfav/uber-apk-signer/releases/latest/download/uber-apk-signer.jar"
+          wget -q https://github.com/patrickfav/uber-apk-signer/releases/latest/download/uber-apk-signer.jar -O uber-apk-signer.jar
 
       - name: Build native library with NDK (libReverseSigma.so)
         working-directory: Apollon_Client_ImGui/app/src/main/jni
