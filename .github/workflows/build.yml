@@ -1,140 +1,199 @@
-name: Build TR-ON-TOP APK
+name: Build TR MOBILE APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [main]
+
+permissions:
+  contents: write
 
 jobs:
   build:
-    runs-on: windows-latest
-
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download minecraft.apk from v1.0-base release
-        run: |
-          gh release download v1.0-base -p "minecraft.apk" --repo ${{ github.repository }} --gitHubToken ${{ secrets.GITHUB_TOKEN }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Install Android NDK, Java, APKTool and Uber APK Signer
-        run: |
-          # Install NDK
-          echo "y" | winget install --id=Google.Android.NDK --silent 2>/dev/null || true
-          # Install Java JDK
-          winget install --id=Microsoft.OpenJDK.21 --silent 2>/dev/null || true
-          # Install APKTool
-          winget install --id=EpicGames.apktool --silent 2>/dev/null || true
-          # Install Uber APK Signer
-          winget install --id=KsArx.uber-apk-signer --silent 2>/dev/null || true
-
-      - name: Compile JNI with ndk-build (arm64-v8a)
-        run: |
-          cd Apollon_Client_ImGui
-          ndk-build NDK_APP_OUT=app/src/main/obj/ NDK_LIBS_OUT=app/src/main/libs/ V=0 APP_ABI=arm64-v8a
-
-      - name: Compile .java files to .smali (javac + d8 + baksmali)
-        run: |
-          cd Apollon_Client_ImGui
-          # Create smali output directory
-          mkdir -p smali_out
-          # Find and compile all .java files in the client package
-          for /r "app/src/main/java" %j in (*.java) do (
-            echo "Compilando: %j"
-            # Extract package directory relative to java root
-            set "relpath=%~pj"
-            set "relpath=%relpath:app/src/main/java=%"
-            set "relpath=%~nj"
-            # Create output directory structure
-            mkdir -p "smali_out\%~dp1"
-            # Compile with javac
-            cd "app/src/main/java"
-            javac -d "../../smali_out" "%j" 2>nul
-            cd ../../..
-          )
-          # Convert .class to .dex with d8
-          cd smali_out
-          java -jar /opt/android-sdk/build-tools/*/d8.jar --release 33 classes.dex 2>nul || true
-          # Decompile with baksmali
-          java -jar /opt/baksmali.jar out/classes.dex -o ../smali_out2 2>nul || true
-          cd ..
-
-      - name: Extract libraries and smali from minecraft.apk
-        run: |
-          # Descompilar minecraft.apk con APKTool
-          cd Apollon_Client_ImGui
-          apktool d minecraft.apk -o minecraft_dec 2>/dev/null || true
-          # Crear directorio para libs arm64-v8a
-          mkdir -p arm64-v8a
-          # Copiar libs compiladas desde ndk-build output
-          if exist app/src/main/libs/arm64-v8a (
-            xcopy /E /I app/src/main/libs/arm64-v8a\* arm64-v8a\ 2>/dev/null || true
-          )
-          # Copiar .smali compilados
-          if exist smali_out2 (
-            xcopy /E /I smali_out2 minecraft_dec\smali_classes2\ 2>/dev/null || true
-          ) else (
-            echo "No smali output found, skipping copy"
-          )
-
-      - name: Add SYSTEM_ALERT_WINDOW permission
-        run: |
-          # Add SYSTEM_ALERT_WINDOW permission to AndroidManifest.xml if not present
-          $manifest = Join-Path "Apollon_Client_ImGui\minecraft_dec\AndroidManifest.xml"
-          if (Test-Path $manifest) {
-            $content = Get-Content $manifest
-            if (-not $content -match 'SYSTEM_ALERT_WINDOW') {
-              $permLine = '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>'
-              $content = $content -replace '(<manifest .*?)>', "`$1`n$permLine"
-              $content | Set-Content -Path $manifest -Encoding UTF8
-              echo "Permission SYSTEM_ALERT_WINDOW added"
-            } else {
-              echo "Permission already exists"
-            }
-          } else {
-            echo "AndroidManifest.xml not found"
-          }
-
-      - name: Inject System.loadLibrary/Bootstrap into MainActivity.smali
-        run: |
-          # Inyectar System.loadLibrary/Bootstrap al final de onCreate en MainActivity.smali
-          $smaliFile = Join-Path "Apollon_Client_ImGui\minecraft_dec\smali_classes2\com\mojang\minecraftpe\platforms\MainActivity.smali"
-          if (Test-Path $smaliFile) {
-            $content = Get-Content $smaliFile
-            if ($content -notmatch 'System\.loadLibrary') {
-              $injectLine = '.line 296'
-              $content = $content -replace '(^\.end method)', "$injectLine`n    invoke-static {p0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V
-    invoke-static {p0}, Lcom/mojang/minecraftpe/platforms/Bootstrap;-><clinit>()V
-.end method"
-              $content | Set-Content -Path $smaliFile -Encoding UTF8
-              echo "Inyección completada en MainActivity.smali"
-            } else {
-              echo "Ya tiene inyección System.loadLibrary/Bootstrap"
-            }
-          } else {
-            echo "MainActivity.smali no encontrado"
-          }
-
-      - name: Compile modified APK with APKTool
-        run: |
-          cd Apollon_Client_ImGui
-          apktool b minecraft_dec -o modified.apk 2>/dev/null || true
-
-      - name: Change app_name to "Minecraft Overlay"
-        run: |
-          # Modificar AndroidManifest.xml para cambiar app_name a "Minecraft Overlay"
-          find Apollon_Client_ImGui\minecraft_dec -name "AndroidManifest.xml" -exec sed -i 's|android:name="[^"]*"|android:name="Minecraft Overlay"|g' {} \;
-          # También actualizar strings.xml si existe
-          find Apollon_Client_ImGui\minecraft_dec -name "strings.xml" -exec sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Minecraft Overlay</string>|g' {} \;
-
-      - name: Sign APK with Uber APK Signer
-        run: |
-          java -jar uber-apk-signer.jar -a Apollon_Client_ImGui\modified.apk -o signed.apk
-
-      - name: Upload signed APK as Artifact
-        uses: actions/upload-artifact@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          name: Minecraft-Overlay-APK
-          path: signed.apk
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK, build-tools and NDK
+        uses: android-actions/setup-android@v3
+        with:
+          ndk: r27c
+          build-tools: 34.0.0
+          sdk-tools: 11076708
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zip unzip wget curl python3
+
+      - name: Download minecraft.apk from release v1.0-base
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download v1.0-base -p "minecraft.apk" --repo "${{ github.repository }}"
+
+      - name: Download apktool.jar
+        run: |
+          wget -q https://github.com/iBotPeaches/Apktool/releases/latest/download/apktool.jar -O apktool.jar
+
+      - name: Download uber-apk-signer.jar
+        run: |
+          wget -q https://github.com/patrickfav/uber-apk-signer/releases/latest/download/uber-apk-signer.jar -O uber-apk-signer.jar
+
+      - name: Build native library with NDK (libReverseSigma.so)
+        working-directory: Apollon_Client_ImGui/app/src/main/jni
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+        run: |
+          ndk-build APP_ABI=arm64-v8a NDK_PROJECT_PATH=. NDK_APPLICATION_MK=Application.mk
+
+      - name: Compile Java sources to classes.dex with d8
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+        run: |
+          mkdir -p build/java build/dex
+          javac --release 8 \
+            -cp "${ANDROID_HOME}/platforms/android-34/android.jar" \
+            -d build/java \
+            Apollon_Client_ImGui/app/src/main/java/com/mojang/minecraftpe/platforms/*.java
+          "${ANDROID_HOME}/build-tools/34.0.0/d8" --release --output build/dex build/java/*.class
+
+      - name: Decompile minecraft.apk with apktool
+        run: |
+          java -jar apktool.jar d minecraft.apk -o minecraft_dist -f
+
+      - name: Copy libReverseSigma.so into lib/arm64-v8a/
+        run: |
+          mkdir -p minecraft_dist/lib/arm64-v8a
+          cp Apollon_Client_ImGui/app/src/main/jni/libs/arm64-v8a/libReverseSigma.so minecraft_dist/lib/arm64-v8a/
+
+      - name: Patch APK resources with Python3
+        run: |
+          python3 - <<'PY'
+          import os, re, glob
+
+          base = "minecraft_dist"
+
+          # 1. Add SYSTEM_ALERT_WINDOW permission to AndroidManifest.xml
+          manifest = os.path.join(base, "AndroidManifest.xml")
+          with open(manifest, "r", encoding="utf-8") as f:
+              content = f.read()
+          perm = '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>'
+          if perm not in content:
+              if '<application ' in content:
+                  content = content.replace('<application ', perm + '\n    <application ', 1)
+              else:
+                  content = content.replace('<manifest', perm + '\n<manifest', 1)
+          with open(manifest, "w", encoding="utf-8") as f:
+              f.write(content)
+
+          # 2. Change app_name in res/values/strings.xml to "TR MOBILE APK"
+          strings_file = None
+          for candidate in glob.glob(os.path.join(base, "res", "values", "strings.xml")):
+              strings_file = candidate
+              break
+          if strings_file:
+              with open(strings_file, "r", encoding="utf-8") as f:
+                  content = f.read()
+              content = re.sub(
+                  r'<string name="app_name">.*?</string>',
+                  '<string name="app_name">TR MOBILE APK</string>',
+                  content,
+              )
+              with open(strings_file, "w", encoding="utf-8") as f:
+                  f.write(content)
+
+          # 3. Collect all .smali files (smali/ plus smali_classesN/)
+          smali_files = []
+          smali_root = os.path.join(base, "smali")
+          if os.path.isdir(smali_root):
+              for root, _dirs, files in os.walk(smali_root):
+                  for fn in files:
+                      if fn.endswith(".smali"):
+                          smali_files.append(os.path.join(root, fn))
+          for entry in sorted(os.listdir(base)):
+              if entry.startswith("smali_classes"):
+                  entry_path = os.path.join(base, entry)
+                  if os.path.isdir(entry_path):
+                      for root, _dirs, files in os.walk(entry_path):
+                          for fn in files:
+                              if fn.endswith(".smali"):
+                                  smali_files.append(os.path.join(root, fn))
+
+          # 4. Find MainActivity.smali and inject at end of onCreate
+          main_activity = None
+          for sf in smali_files:
+              try:
+                  with open(sf, "r", encoding="utf-8", errors="ignore") as f:
+                      content = f.read()
+              except OSError:
+                  continue
+              if "MainActivity" in content and (".method protected onCreate" in content or ".method public onCreate" in content):
+                  main_activity = sf
+                  break
+
+          if main_activity:
+              with open(main_activity, "r", encoding="utf-8", errors="ignore") as f:
+                  lines = f.readlines()
+
+              inject_code = [
+                  '    const-string v0, "ReverseSigma"\n',
+                  '    invoke-static {v0}, Ljava/lang/System;->loadLibrary(Ljava/lang/String;)V\n',
+                  '\n',
+                  '    invoke-static {p0}, Lcom/mojang/minecraftpe/platforms/Platform1;->initialize(Landroid/content/Context);V\n',
+              ]
+
+              in_oncreate = False
+              insert_idx = None
+              for i, line in enumerate(lines):
+                  if ".method protected onCreate" in line or ".method public onCreate" in line:
+                      in_oncreate = True
+                  if in_oncreate and ".end method" in line:
+                      insert_idx = i
+                      break
+
+              if insert_idx is not None:
+                  for j, code in enumerate(inject_code):
+                      lines.insert(insert_idx + j, code)
+                  with open(main_activity, "w", encoding="utf-8") as f:
+                      f.writelines(lines)
+                  print(f"Injected loadLibrary + Platform1.initialize into {main_activity}")
+              else:
+                  print(f"WARNING: Could not find end of onCreate in {main_activity}")
+          else:
+              print("WARNING: MainActivity.smali not found; skipping smali injection")
+          PY
+
+      - name: Rebuild APK with apktool
+        run: |
+          java -jar apktool.jar b minecraft_dist -o TR-MOBILE-APK.apk
+
+      - name: Inject compiled classes.dex as classesN.dex (next free number)
+        run: |
+          N=1
+          while unzip -l TR-MOBILE-APK.apk | grep -q "classes${N}\.dex"; do
+            N=$((N + 1))
+          done
+          echo "Using classes${N}.dex"
+          cp build/dex/classes.dex "classes${N}.dex"
+          zip TR-MOBILE-APK.apk "classes${N}.dex"
+
+      - name: Sign APK with uber-apk-signer
+        run: |
+          java -jar uber-apk-signer.jar --apks TR-MOBILE-APK.apk
+
+      - name: Upload signed APK to GitHub Release latest-apk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest-apk --yes 2>/dev/null || true
+          gh release create latest-apk "TR-MOBILE-APK.apk-signed.apk" \
+            --title "TR MOBILE APK" \
+            --repo "${{ github.repository }}"
