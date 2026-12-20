@@ -60,6 +60,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release download v1.0-base -p "minecraft.apk" --repo "${{ github.repository }}"
+          ls -la minecraft.apk
 
       - name: Download apktool.jar
         run: |
@@ -108,11 +109,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p minecraft_dist/lib/arm64-v8a
-          SO_FILE=$(find Apollon_Client_ImGui/app/src/main/jni -name "libReverseSigma.so" -type f 2>/dev/null | head -1)
+          # Buscar el .so generado por ndk-build (puede estar en libs/ o obj/ dentro de jni/)
+          SO_FILE=$(find . -name "libReverseSigma.so" -type f 2>/dev/null | head -1)
           if [ -z "$SO_FILE" ]; then
-            echo "ERROR: libReverseSigma.so not found" >&2
+            echo "ERROR: libReverseSigma.so not found after ndk-build" >&2
+            echo "Archivos .so encontrados:" >&2
+            find . -name "*.so" -type f 2>/dev/null || true
             exit 1
           fi
+          echo "Usando: $SO_FILE"
           cp "$SO_FILE" minecraft_dist/lib/arm64-v8a/
 
       - name: Patch APK resources with Python3
