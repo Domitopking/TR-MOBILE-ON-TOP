@@ -6,6 +6,7 @@
 #include <map>
 #include <deque>
 #include <cstdint>
+#include <cstdlib>
 #include <mutex>
 
 // Helpers del port: en este cliente el Actor no expone stateVector/aabbShape/
@@ -18,7 +19,7 @@ static Vec3<float> trV3(const GaxV3& v) { return Vec3<float>(v.x, v.y, v.z); }
 
 // Globals para settings y estado
 static int trTargetMode = 0;
-static float trRange = 20.f;
+static float trAuraRange = 20.f;
 static float trWallRange = 3.f;
 static bool trIncludeMobs = false;
 static bool trHurtTimeCheck = false;
@@ -137,12 +138,13 @@ static int trAlphaTick = 0;
 static Vec2<float> trCurRot = {0, 0};
 static Vec2<float> trDestRot = {0, 0};
 static Vec2<float> trAppliedRot = {0, 0};
+static float trHeadYaw = 0.f;
 
 // Items para MS_REGISTER
 static const MsItem kTrAuraXItems[] = {
     MsLabel("General|General"),
     MsEnum("trTargetMode", &trTargetMode, "Closest;Health;FOV", "Target|Target", "Como se elige el objetivo.|How to pick the target."),
-    MsFloat("trRange", &trRange, 3.f, 150.f, "Range|Range", "Alcance de ataque.|Attack range."),
+    MsFloat("trRange", &trAuraRange, 3.f, 150.f, "Range|Range", "Alcance de ataque.|Attack range."),
     MsFloat("trWallRange", &trWallRange, 0.f, 150.f, "WallRange|WallRange", "Alcance a traves de paredes.|Attack range through walls."),
     MsBool("trIncludeMobs", &trIncludeMobs, "Mobs|Mobs", "Atacar mobs.|Attack mobs."),
     MsBool("trHurtTimeCheck", &trHurtTimeCheck, "HurtTime Check|HurtTime Check", "No atacar en hurt time.|Don't attack if in hurt time."),
@@ -188,7 +190,7 @@ static const MsItem kTrAuraXItems[] = {
     MsBool("trRingFade", &trRingFade, "Fade|Fade", "Degradado.|Fade."),
     MsFloat("trRingFadeOpacity", &trRingFadeOpacity, 0.f, 100.f, "Fade Opacity|Fade Opacity", "Opacidad.|Opacity."),
     MsFloat("trAnimSpeed", &trAnimSpeed, 5.f, 200.f, "Anim Speed|Anim Speed", "Velocidad anim.|Anim speed."),
-    MsColor("trRenderColor", trRenderColor, "Color|Color", TrShowFixed)
+    MsColor("trRenderColor", trRenderColor, "Color|Color")
 };
 
 // Declaracion de status callback
@@ -984,68 +986,249 @@ namespace TrAuraXRots {
         writeRot(c, pitch, yaw, 0.f);
     }
 
-    // --- Implementaciones del motor de rotación ---
+    // -----------------------------------------------------------------------
+    // Motores de rotacion y API del modulo
+    // -----------------------------------------------------------------------
 
-// ... (code above)
-
-// Prototipos de funciones a implementar
-void TrAuraXCalculateRotation(LocalPlayer* lp, Actor* target, Vec2<float>& outRot);
-
-// Implementación de los hooks
-void TrAuraXOnNormalTick(LocalPlayer* lp, Level* level, GameMode* gm, BlockSource* region) {
-    if (!lp || !level || !gm) return;
-    
-    // 1. Collect targets
-    Actor* target = nullptr; 
-    // TODO: implement target collection (use standard Gatyo target logic)
-    
-    trLastTarget = target;
-    if (!target) {
-        trShouldRot = false;
-        trStatusTarget = "";
-        return;
+    static Vec2<float> trComputeAim(LocalPlayer* lp, Actor* target) {
+        const Vec3<float> eye = trV3(GaxPos(lp));
+        const GaxBox& box = GaxAABB(target);
+        Vec3<float> aim((box.lower.x + box.upper.x) * 0.5f,
+                        box.upper.y - 0.22f,
+                        (box.lower.z + box.upper.z) * 0.5f);
+        if (trAimPoint == 2) aim.y = box.upper.y - 0.45f;        // torso alto
+        else if (trAimPoint == 3) aim = trV3(GaxPos(target));     // centro del actor
+        aim.y += trAimHeightOffset;
+        if (trPrediction) {
+            const Vec3<float> vel = trV3(GaxVel(target));
+            const float t = (float)std::max(0, trPredictionTicks);
+            aim.x += vel.x * t;
+            aim.y += vel.y * t;
+            aim.z += vel.z * t;
+        }
+        return eye.CalcAngle(aim);
     }
 
-    // 2. Rotation calculation
-    trShouldRot = true;
-    trStatusTarget = target->getNameTag();
-    
-    Vec2<float> targetRot;
-    TrAuraXCalculateRotation(lp, target, targetRot);
-    
-    // Update global state for hooks
-    // ...
-    
-    // 3. Update status text
-    std::lock_guard<std::mutex> lock(trMutex);
-    trStatusMode = "Mode: " + std::to_string(trRotMode); // Placeholder
-}
-
-void TrAuraXCalculateRotation(LocalPlayer* lp, Actor* target, Vec2<float>& outRot) {
-    switch (trRotMode) {
-        case 0: // None
+    static void trSmoothGeneric(int mode, Vec2<float>& cur, const Vec2<float>& dest) {
+        const float dPitch = dest.x - cur.x;
+        const float dYaw = wrap180f(dest.y - cur.y);
+        if (mode == 1) {
+            cur = dest;
             return;
-        case 1: // Instant
-            // ...
-            break;
-        // ... add cases for 2-13
-        case 14: // Ragnarok
-            // ... use g_trRagnarok
-            break;
-        case 15: // Fenrir
-            // ... use g_trFenrir
-            break;
-        case 16: // Eclipse
-            // ... use g_trEclipse
-            break;
-        default:
-            break;
+        }
+        if (mode == 10) {
+            const float s = std::clamp(trSpringDamp, 0.f, 1.f);
+            const float stiffness = 0.10f + 0.25f * (1.f - s);
+            const float damping = 0.55f + 0.40f * s;
+            trRotVel.x = (trRotVel.x + dPitch * stiffness) * damping;
+            trRotVel.y = (trRotVel.y + dYaw * stiffness) * damping;
+            cur.x += trRotVel.x;
+            cur.y = wrap180f(cur.y + trRotVel.y);
+            return;
+        }
+        if (mode == 2) {
+            const float step = std::max(0.1f, trRotSpeed / 20.f);
+            cur.x += std::clamp(dPitch, -step, step);
+            cur.y = wrap180f(cur.y + std::clamp(dYaw, -step, step));
+            return;
+        }
+        const float s = std::clamp(trSmoothness, 0.02f, 1.f);
+        float a = s;
+        switch (mode) {
+            case 3: a = s; break;
+            case 4: a = 1.f / (1.f + std::exp(-(10.f * s - 5.f))); break;
+            case 5: a = 1.f - (1.f - s) * (1.f - s); break;
+            case 6: a = s; break;
+            case 8: a = 1.f - std::pow(1.f - s, 3.f); break;
+            case 9: a = 0.5f - 0.5f * std::cos(kPi * s); break;
+            case 11: {
+                const float err = std::sqrt(dPitch * dPitch + dYaw * dYaw);
+                a = s * (0.65f + 0.35f * (1.f - std::exp(-err / 20.f)));
+                break;
+            }
+            default: a = s; break;
+        }
+        a = std::clamp(a, 0.02f, 1.f);
+        cur.x += dPitch * a;
+        cur.y = wrap180f(cur.y + dYaw * a);
+        if (mode == 6) {
+            trNoisePhase += std::max(0.1f, trNoiseFrequency) * 0.1f;
+            trNoisePhase2 += std::max(0.1f, trNoiseFrequency) * 0.17f;
+            cur.x += std::sin(trNoisePhase) * trNoiseAmount * 0.25f;
+            cur.y = wrap180f(cur.y + std::cos(trNoisePhase2) * trNoiseAmount * 0.25f);
+        }
     }
-}
+
+    // Desde normalTick, con el jugador y su mundo ya leidos.
+    void TrAuraXOnNormalTick(LocalPlayer* lp, Level* level, GameMode* gm, BlockSource* region) {
+        static bool wasEnabled = false;
+        static int attackCooldown = 0;
+        static const char* kTrModeNames[17] = {
+            "None", "Instant", "Linear", "Smooth", "Sigmoid", "Bezier", "Humanized",
+            "Alpha", "Cubic", "Sine", "Spring", "Adaptive", "FrontSmooth",
+            "Aegis", "Ragnarok", "Fenrir", "Eclipse"
+        };
+        (void)region;
+
+        if (!traurax || !lp || !level || !gm) {
+            if (wasEnabled) {
+                g_trAg.reset();
+                ResetTrackers();
+                trFsYawMap.clear();
+                trLastTarget = nullptr;
+            }
+            wasEnabled = false;
+            trShouldRot = false;
+            trStatusTarget.clear();
+            trStatusMode.clear();
+            trLastTarget = nullptr;
+            return;
+        }
+        wasEnabled = true;
+
+        // 1) Objetivos: los mismos jugadores/mobs que GatoAuraX, con el alcance de TR Aura X.
+        std::vector<Actor*> targets;
+        GaxCollectTargets(lp, level, targets, trAuraRange, trIncludeMobs);
+        if (trHurtTimeCheck) {
+            targets.erase(std::remove_if(targets.begin(), targets.end(), [](Actor* a) {
+                return a && ((Mob*)a)->getHurtTime() > 0;
+            }), targets.end());
+        }
+        if (targets.empty()) {
+            trLastTarget = nullptr;
+            trShouldRot = false;
+            trStatusTarget.clear();
+            trStatusMode.clear();
+            return;
+        }
+
+        const Vec3<float> eyePos = trV3(GaxPos(lp));
+        Actor* best = nullptr;
+        float bestMetric = 1e30f;
+        for (Actor* a : targets) {
+            if (!a || a == (Actor*)lp) continue;
+            float metric = 0.f;
+            if (trTargetMode == 1) {                          // menor vida
+                metric = (float)((Mob*)a)->getHealth();
+            } else if (trTargetMode == 2) {                   // menor FOV respecto a la mira actual
+                const Vec3<float> p = trV3(GaxPos(a));
+                const Vec2<float> ang = eyePos.CalcAngle(p);
+                const float dp = ang.x - trCurRot.x;
+                const float dy = wrap180f(ang.y - trCurRot.y);
+                metric = dp * dp + dy * dy;
+            } else {                                          // mas cercano
+                const Vec3<float> p = trV3(GaxPos(a));
+                const float dx = p.x - eyePos.x, dy = p.y - eyePos.y, dz = p.z - eyePos.z;
+                metric = dx * dx + dy * dy + dz * dz;
+            }
+            if (metric < bestMetric) { bestMetric = metric; best = a; }
+        }
+        if (!best) {
+            trLastTarget = nullptr;
+            trShouldRot = false;
+            trStatusTarget.clear();
+            trStatusMode.clear();
+            return;
+        }
+
+        trLastTarget = best;
+        trShouldRot = true;
+        trStatusTarget = best->getNameTag();
+        const int mode = std::clamp(trRotMode, 0, 16);
+        if (mode == 0) {
+            trShouldRot = false;
+            trAppliedRot = trCurRot;
+            trHeadYaw = trCurRot.y;
+            return;
+        }
+
+        TrRotCtx ctx;
+        ctx.rotOut = &trDestRot;
+        ctx.headYaw = &trHeadYaw;
+        ctx.aimHeight = 0.80f;
+
+        if (mode == 13) {
+            Aegis(ctx, best, lp, trCurRot);
+            trCurRot = trDestRot;
+        } else if (mode == 14) {
+            Ragnarok(ctx, best, lp);
+            trCurRot = trDestRot;
+        } else if (mode == 15) {
+            Fenrir(ctx, best, lp);
+            trCurRot = trDestRot;
+        } else if (mode == 16) {
+            Eclipse(ctx, best, lp);
+            trCurRot = trDestRot;
+        } else if (mode == 7) {
+            Alpha(ctx, best, lp, trAlphaTick++);
+            trCurRot = trDestRot;
+        } else if (mode == 12) {
+            FrontSmooth(ctx, best, lp, trCurRot, trFsYawMap);
+            trCurRot = trDestRot;
+        } else {
+            trDestRot = trComputeAim(lp, best);
+            trSmoothGeneric(mode, trCurRot, trDestRot);
+        }
+
+        if (trRandomize && trRandomAmount > 0.f) {
+            const float t = (float)GaxClock();
+            trRandomOffset.x = std::sin(t * 1.7f) * trRandomAmount * 0.5f;
+            trRandomOffset.y = std::cos(t * 1.3f) * trRandomAmount * 0.5f;
+            trCurRot.x += trRandomOffset.x;
+            trCurRot.y = wrap180f(trCurRot.y + trRandomOffset.y);
+        }
+        trCurRot.x = std::clamp(trCurRot.x, -89.f, 89.f);
+        trCurRot.y = wrap180f(trCurRot.y);
+        if (trGcdLock && trGcdStep > 0.001f) {
+            trCurRot.x = std::round(trCurRot.x / trGcdStep) * trGcdStep;
+            trCurRot.y = wrap180f(std::round(trCurRot.y / trGcdStep) * trGcdStep);
+        }
+        trAppliedRot = trCurRot;
+        trHeadYaw = trAppliedRot.y;
+
+        {
+            std::lock_guard<std::mutex> lock(trMutex);
+            trStatusMode = kTrModeNames[mode];
+        }
+
+        // 2) Ataque con el intervalo, probabilidad e intentos configurados.
+        if (attackCooldown > 0) attackCooldown--;
+        if (attackCooldown == 0) {
+            const int attempts = std::clamp(trHitAttempts, 1, 20);
+            const int chance = std::clamp(trHitChance, 0, 100);
+            bool hit = false;
+            for (int i = 0; i < attempts; i++) {
+                if (chance < 100 && (int)((unsigned)std::rand() % 100u) >= chance) continue;
+                if (trSwingAfterAttack) lp->swing();
+                gm->attack(best, true);
+                hit = true;
+            }
+            if (hit) attackCooldown = std::max(0, trInterval);
+        }
+    }
 
 }  // namespace TrAuraXRots
 
+// API publica del modulo (main.cpp la llama sin namespace).
+static void TrAuraXOnNormalTick(LocalPlayer* lp, Level* level, GameMode* gm, BlockSource* region) {
+    TrAuraXRots::TrAuraXOnNormalTick(lp, level, gm, region);
+}
 
-// ... (remaining hooks)
+static void TrAuraXApplyLocalRotation(LocalPlayer* lp) {
+    if (!lp || !traurax || !trShouldRot || trRotMode == 0) return;
+    if (trRotTarget == 3) return;  // Silent: la rotacion solo viaja en el paquete
+    lp->setRotationX(trAppliedRot.x);
+    lp->setRotationY(trAppliedRot.y);
+    lp->setYHeadRot(trHeadYaw);
+    lp->setYBodyRotation(trHeadYaw);
+}
 
+static void TrAuraXSpoofPacket(void* packet) {
+    if (!packet || !traurax || !trShouldRot || trRotMode == 0) return;
+    #if defined(__aarch64__)
+    *(float*)((char*)packet + 0x2C) = trAppliedRot.x;
+    *(float*)((char*)packet + 0x30) = trAppliedRot.y;
+    *(float*)((char*)packet + 0x40) = trHeadYaw;
+    #endif
+}
 

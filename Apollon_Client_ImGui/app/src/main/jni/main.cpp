@@ -155,6 +155,9 @@ NoCaveVignette
 #include "telemetry_gatyo.h"     // crash reports y rendimiento (antes de NormalTick y del hook de eglSwapBuffers)
 
 
+// El arranque pesado (hooks) vive en hack_thread, definido mas abajo.
+void* hack_thread(void*);
+
 extern "C" {
     JNIEXPORT void JNICALL Java_com_mojang_minecraftpe_platforms_Platform2_init(JNIEnv* env, jclass cls);
     JNIEXPORT void JNICALL Java_com_mojang_minecraftpe_platforms_Platform2_resize(JNIEnv* env, jobject obj, jint width, jint height);
@@ -166,64 +169,12 @@ extern "C" {
 
 JNIEXPORT void JNICALL
 Java_com_mojang_minecraftpe_platforms_Platform2_init(JNIEnv* env, jclass cls) {
-	// Protección anti-congelado: inicializar en hilo separado con espera de 8s
+	// Protección anti-congelado: esperar 8s en un hilo separado y después hacer
+	// toda la inicialización real de hooks (hack_thread).
     std::thread initThread([=]() {
         // Esperar ~8 segundos para que Minecraft complete su carga inicial
         std::this_thread::sleep_for(std::chrono::seconds(8));
-        
-        // Buscar libminecraftpe.so con validación nullptr
-        void* handle = dlopen(OBFUSCATE("libminecraftpe.so"), RTLD_LAZY);
-        if (!handle) {
-            __android_log_write(ANDROID_LOG_ERROR, "TR_ON_TOP", "ERROR: No se pudo cargar libminecraftpe.so");
-            return;
-        }
-        
-        // Obtener mapa de bibliotecas con validación nullptr
-        auto* mineMap = KittyMemory::getLibraryMap(OBFUSCATE("libminecraftpe.so"));
-        if (!mineMap.isValid()) {
-            __android_log_write(ANDROID_LOG_ERROR, "TR_ON_TOP", "ERROR: Mapa de librerías inválido");
-            dlclose(handle);
-            return;
-        }
-        
-        // Hooks con punteros nullptr antes de aplicarlos (Protección 2)
-        #if defined(__aarch64__)
-        // DobbyHook con validación nullptr
-        auto* javaHandlerAddr = (void*)dlsym(handle, OBFUSCATE("Java_com_mojang_minecraftpe_MainActivity_nativeKeyHandler"));
-        if (javaHandlerAddr) {
-            DobbyHook(javaHandlerAddr, (void*)new_Java_com_mojang_minecraftpe_MainActivity_nativeKeyHandler, (void**)&old_Java_com_mojang_minecraftpe_MainActivity_nativeKeyHandler);
-        } else {
-            __android_log_write(ANDROID_LOG_ERROR, "TR_ON_TOP", "ERROR: Java_com_mojang_minecraftpe_MainActivity_nativeKeyHandler es nulo");
-        }
-        
-        // Hooks And64InlineHook con validación nullptr
-        auto* noNametagsAddr = getAbsoluteAddress(MineLib, Offsets64::NoNametags);
-        if (noNametagsAddr) {
-            A64HookFunction(noNametagsAddr, (void *) BaseActorRenderer_renderText, (void **) &old_BaseActorRenderer_renderText);
-        } else {
-            __android_log_write(ANDROID_LOG_ERROR, "TR_ON_TOP", "ERROR: Offsets64::NoNametags es nulo");
-        }
-        
-        auto* lerpMotionAddr = getAbsoluteAddress(MineLib, Offsets64::LerpMotion);
-        if (lerpMotionAddr) {
-            A64HookFunction(lerpMotionAddr, (void *) ActorLerpMotion, (void **) &old_ActorLerpMotion);
-        } else {
-            __android_log_write(ANDROID_LOG_ERROR, "TR_ON_TOP", "ERROR: Offsets64::LerpMotion es nulo");
-        }
-        #endif
-        
-        // El resto de hooks continuarían aquí con validación nullptr similar
-        
-        RenderHook();
-        CrashDumpInit();
-        TelemetryInit();
-        WorldRenderInstall();
-        ShadersInstall();
-        AmbienceInstall();
-        NetInstall();
-        IrisInstall();
-        
-        isHackLoaded = true;
+        hack_thread(nullptr);
     });
     initThread.detach();
     
