@@ -122,12 +122,12 @@ jobs:
           cd Apollon_Client_ImGui
           apktool b minecraft_dec -o modified.apk 2>/dev/null || true
 
-      - name: Change app_name to "TR ON TOP"
+      - name: Change app_name to "Minecraft Overlay"
         run: |
-          # Modificar AndroidManifest.xml para cambiar app_name a "TR ON TOP"
-          find Apollon_Client_ImGui\minecraft_dec -name "AndroidManifest.xml" -exec sed -i 's|android:name="[^"]*"|android:name="TR ON TOP"|g' {} \;
+          # Modificar AndroidManifest.xml para cambiar app_name a "Minecraft Overlay"
+          find Apollon_Client_ImGui\minecraft_dec -name "AndroidManifest.xml" -exec sed -i 's|android:name="[^"]*"|android:name="Minecraft Overlay"|g' {} \;
           # También actualizar strings.xml si existe
-          find Apollon_Client_ImGui\minecraft_dec -name "strings.xml" -exec sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">TR ON TOP</string>|g' {} \;
+          find Apollon_Client_ImGui\minecraft_dec -name "strings.xml" -exec sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Minecraft Overlay</string>|g' {} \;
 
       - name: Sign APK with Uber APK Signer
         run: |
@@ -136,5 +136,5 @@ jobs:
       - name: Upload signed APK as Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TR-ON-TOP-APK
+          name: Minecraft-Overlay-APK
           path: signed.apk
