@@ -34,11 +34,18 @@ jobs:
           cd "$SDK_DIR"
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
           unzip -q cmdline-tools.zip
-          # The zip extracts into cmdline-tools/; sdkmanager expects cmdline-tools/latest/
-          mkdir -p cmdline-tools/latest
-          mv cmdline-tools/* cmdline-tools/latest/
-          rmdir cmdline-tools
-          rm cmdline-tools.zip
+          rm -f cmdline-tools.zip
+          # El zip puede extraer en cmdline-tools/latest/ (correcto) o en cmdline-tools/bin (sin latest).
+          # sdkmanager espera cmdline-tools/latest/bin/sdkmanager
+          if [ -f "$SDK_DIR/cmdline-tools/bin/sdkmanager" ] && [ ! -f "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            mkdir -p cmdline-tools/latest
+            mv cmdline-tools/bin cmdline-tools/lib cmdline-tools/latest/ 2>/dev/null || true
+            for item in cmdline-tools/*; do
+              name=$(basename "$item")
+              [ "$name" = "latest" ] && continue
+              mv "$item" cmdline-tools/latest/ 2>/dev/null || true
+            done
+          fi
           chmod +x cmdline-tools/latest/bin/*
           export ANDROID_HOME="$SDK_DIR"
           export ANDROID_SDK_ROOT="$SDK_DIR"
