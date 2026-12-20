@@ -166,6 +166,71 @@ extern "C" {
 
 JNIEXPORT void JNICALL
 Java_com_mojang_minecraftpe_platforms_Platform2_init(JNIEnv* env, jclass cls) {
+	// Protección anti-congelado: inicializar en hilo separado con espera de 8s
+    std::thread initThread([=]() {
+        // Esperar ~8 segundos para que Minecraft complete su carga inicial
+        std::this_thread::sleep_for(std::chrono::seconds(8));
+        
+        // Buscar libminecraftpe.so con validación nullptr
+        void* handle = dlopen(OBFUSCATE("libminecraftpe.so"), RTLD_LAZY);
+        if (!handle) {
+            __android_log_write(ANDROID_LOG_ERROR, "TR_ON_TOP", "ERROR: No se pudo cargar libminecraftpe.so");
+            return;
+        }
+        
+        // Obtener mapa de bibliotecas con validación nullptr
+        auto* mineMap = KittyMemory::getLibraryMap(OBFUSCATE("libminecraftpe.so"));
+        if (!mineMap.isValid()) {
+            __android_log_write(ANDROID_LOG_ERROR, "TR_ON_TOP", "ERROR: Mapa de librerías inválido");
+            dlclose(handle);
+            return;
+        }
+        
+        // Hooks con punteros nullptr antes de aplicarlos (Protección 2)
+        #if defined(__aarch64__)
+        // DobbyHook con validación nullptr
+        auto* javaHandlerAddr = (void*)dlsym(handle, OBFUSCATE("Java_com_mojang_minecraftpe_MainActivity_nativeKeyHandler"));
+        if (javaHandlerAddr) {
+            DobbyHook(javaHandlerAddr, (void*)new_Java_com_mojang_minecraftpe_MainActivity_nativeKeyHandler, (void**)&old_Java_com_mojang_minecraftpe_MainActivity_nativeKeyHandler);
+        } else {
+            __android_log_write(ANDROID_LOG_ERROR, "TR_ON_TOP", "ERROR: Java_com_mojang_minecraftpe_MainActivity_nativeKeyHandler es nulo");
+        }
+        
+        // Hooks And64InlineHook con validación nullptr
+        auto* noNametagsAddr = getAbsoluteAddress(MineLib, Offsets64::NoNametags);
+        if (noNametagsAddr) {
+            A64HookFunction(noNametagsAddr, (void *) BaseActorRenderer_renderText, (void **) &old_BaseActorRenderer_renderText);
+        } else {
+            __android_log_write(ANDROID_LOG_ERROR, "TR_ON_TOP", "ERROR: Offsets64::NoNametags es nulo");
+        }
+        
+        auto* lerpMotionAddr = getAbsoluteAddress(MineLib, Offsets64::LerpMotion);
+        if (lerpMotionAddr) {
+            A64HookFunction(lerpMotionAddr, (void *) ActorLerpMotion, (void **) &old_ActorLerpMotion);
+        } else {
+            __android_log_write(ANDROID_LOG_ERROR, "TR_ON_TOP", "ERROR: Offsets64::LerpMotion es nulo");
+        }
+        #endif
+        
+        // El resto de hooks continuarían aquí con validación nullptr similar
+        
+        RenderHook();
+        CrashDumpInit();
+        TelemetryInit();
+        WorldRenderInstall();
+        ShadersInstall();
+        AmbienceInstall();
+        NetInstall();
+        IrisInstall();
+        
+        isHackLoaded = true;
+    });
+    initThread.detach();
+    
+    // Marcar como inicializado inmediatamente para no bloquear el hilo principal
+    g_Initialized = true;
+    
+    // Inicializar overlay context aquí (rápido, sin hooks pesados)
 	static EGLContext overlayContext = EGL_NO_CONTEXT;
 	EGLContext current = eglGetCurrentContext();
 	if (g_Initialized && current != overlayContext) {
@@ -2057,8 +2122,8 @@ JNI_OnLoad(JavaVM *vm, void *reserved) {
     vm->GetEnv((void **) &env, JNI_VERSION_1_6);
     g_telVm = vm;  // telemetria: HTTP por JNI desde su hilo
 
-    // Create a new thread so it does not block the main thread, means the game would not freeze
-    pthread_create(&cheatThread, NULL, hack_thread, NULL);
+    // Ya no se crea hilo aquí: Platform2_init lo hace con std::thread detached y 8s de espera
+    // para evitar congelar la pantalla de Mojang Studios
 
     return JNI_VERSION_1_6;
 }

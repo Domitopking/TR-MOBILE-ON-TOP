@@ -75,6 +75,26 @@ public class Platform1 extends Activity {
 
     public static void initializeOverlay(Activity activity) {
         if (overlayStarted) return;
+
+        // Verificar permiso de overlay antes de agregar ventanas flotantes.
+        // Si no está concedido, abrir ajustes y salir sin bloquear MainActivity.
+        boolean canOverlay = false;
+        try {
+            canOverlay = Settings.canDrawOverlays(activity);
+        } catch (Throwable ignored) { }
+        if (!canOverlay) {
+            overlayStarted = true;
+            try {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        android.net.Uri.parse("package:" + activity.getPackageName()));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(intent);
+            } catch (Throwable t) {
+                overlayStarted = false;
+            }
+            return;
+        }
+
         overlayStarted = true;
 
         loadLib(activity.getApplicationContext(), "demo.dat");
