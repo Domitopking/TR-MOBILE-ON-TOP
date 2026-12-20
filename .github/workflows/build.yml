@@ -26,7 +26,6 @@ jobs:
         with:
           ndk: r27c
           build-tools: 34.0.0
-          sdk-tools: 11076708
 
       - name: Install Linux dependencies
         run: |
@@ -50,32 +49,48 @@ jobs:
       - name: Build native library with NDK (libReverseSigma.so)
         working-directory: Apollon_Client_ImGui/app/src/main/jni
         env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
         run: |
+          set -euo pipefail
           ndk-build APP_ABI=arm64-v8a NDK_PROJECT_PATH=. NDK_APPLICATION_MK=Application.mk
 
       - name: Compile Java sources to classes.dex with d8
         env:
           ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
         run: |
+          set -euo pipefail
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
           mkdir -p build/java build/dex
           javac --release 8 \
-            -cp "${ANDROID_HOME}/platforms/android-34/android.jar" \
+            -cp "${SDK_DIR}/platforms/android-34/android.jar" \
             -d build/java \
             Apollon_Client_ImGui/app/src/main/java/com/mojang/minecraftpe/platforms/*.java
-          "${ANDROID_HOME}/build-tools/34.0.0/d8" --release --output build/dex build/java/*.class
+          D8="${SDK_DIR}/build-tools/34.0.0/d8"
+          if [ ! -f "$D8" ]; then
+            D8=$(find "${SDK_DIR}/build-tools" -name d8 -type f 2>/dev/null | head -1)
+          fi
+          "$D8" --release --output build/dex build/java/*.class
 
       - name: Decompile minecraft.apk with apktool
         run: |
+          set -euo pipefail
           java -jar apktool.jar d minecraft.apk -o minecraft_dist -f
 
       - name: Copy libReverseSigma.so into lib/arm64-v8a/
         run: |
+          set -euo pipefail
           mkdir -p minecraft_dist/lib/arm64-v8a
-          cp Apollon_Client_ImGui/app/src/main/jni/libs/arm64-v8a/libReverseSigma.so minecraft_dist/lib/arm64-v8a/
+          SO_FILE=$(find Apollon_Client_ImGui/app/src/main/jni -name "libReverseSigma.so" -type f 2>/dev/null | head -1)
+          if [ -z "$SO_FILE" ]; then
+            echo "ERROR: libReverseSigma.so not found" >&2
+            exit 1
+          fi
+          cp "$SO_FILE" minecraft_dist/lib/arm64-v8a/
 
       - name: Patch APK resources with Python3
         run: |
+          set -euo pipefail
           python3 - <<'PY'
           import os, re, glob
 
@@ -173,10 +188,12 @@ jobs:
 
       - name: Rebuild APK with apktool
         run: |
+          set -euo pipefail
           java -jar apktool.jar b minecraft_dist -o TR-MOBILE-APK.apk
 
       - name: Inject compiled classes.dex as classesN.dex (next free number)
         run: |
+          set -euo pipefail
           N=1
           while unzip -l TR-MOBILE-APK.apk | grep -q "classes${N}\.dex"; do
             N=$((N + 1))
@@ -187,13 +204,20 @@ jobs:
 
       - name: Sign APK with uber-apk-signer
         run: |
+          set -euo pipefail
           java -jar uber-apk-signer.jar --apks TR-MOBILE-APK.apk
 
       - name: Upload signed APK to GitHub Release latest-apk
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           gh release delete latest-apk --yes 2>/dev/null || true
-          gh release create latest-apk "TR-MOBILE-APK.apk-signed.apk" \
+          SIGNED_APK=$(ls TR-MOBILE-APK.apk-signed.apk TR-MOBILE-APK-signed.apk 2>/dev/null | head -1)
+          if [ -z "$SIGNED_APK" ]; then
+            echo "ERROR: Signed APK not found" >&2
+            exit 1
+          fi
+          gh release create latest-apk "$SIGNED_APK" \
             --title "TR MOBILE APK" \
             --repo "${{ github.repository }}"
