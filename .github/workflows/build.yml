@@ -35,8 +35,6 @@ jobs:
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
           unzip -q cmdline-tools.zip
           rm -f cmdline-tools.zip
-          # El zip puede extraer en cmdline-tools/latest/ (correcto) o en cmdline-tools/bin (sin latest).
-          # sdkmanager espera cmdline-tools/latest/bin/sdkmanager
           if [ -f "$SDK_DIR/cmdline-tools/bin/sdkmanager" ] && [ ! -f "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
             mkdir -p cmdline-tools/latest
             mv cmdline-tools/bin cmdline-tools/lib cmdline-tools/latest/ 2>/dev/null || true
@@ -64,11 +62,15 @@ jobs:
 
       - name: Download apktool.jar
         run: |
-          wget -q https://github.com/iBotPeaches/Apktool/releases/latest/download/apktool.jar -O apktool.jar
+          curl -L --fail --retry 3 --user-agent "GitHubActions" \
+            -o apktool.jar \
+            "https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool.jar"
 
       - name: Download uber-apk-signer.jar
         run: |
-          wget -q https://github.com/patrickfav/uber-apk-signer/releases/latest/download/uber-apk-signer.jar -O uber-apk-signer.jar
+          curl -L --fail --retry 3 --user-agent "GitHubActions" \
+            -o uber-apk-signer.jar \
+            "https://github.com/patrickfav/uber-apk-signer/releases/latest/download/uber-apk-signer.jar"
 
       - name: Build native library with NDK (libReverseSigma.so)
         working-directory: Apollon_Client_ImGui/app/src/main/jni
