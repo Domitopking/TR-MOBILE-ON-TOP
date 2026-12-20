@@ -21,16 +21,31 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Set up Android SDK, build-tools and NDK
-        uses: android-actions/setup-android@v3
-        with:
-          ndk: r27c
-          build-tools: 34.0.0
-
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y zip unzip wget curl python3
+
+      - name: Install Android SDK command line tools
+        run: |
+          set -euo pipefail
+          mkdir -p $HOME/android-sdk
+          cd $HOME/android-sdk
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip
+          mkdir -p cmdline-tools
+          mv cmdline-tools/* cmdline-tools/latest 2>/dev/null || true
+          mv cmdline-tools/latest/* . 2>/dev/null || true
+          # Ensure binaries are executable
+          chmod +x cmdline-tools/bin/* 2>/dev/null || true
+          export ANDROID_HOME=$HOME/android-sdk
+          export ANDROID_SDK_ROOT=$HOME/android-sdk
+          export PATH=$PATH:$ANDROID_HOME/cmdline-tools/bin
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;27.0.12077973"
+          echo "ANDROID_HOME=$HOME/android-sdk" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$HOME/android-sdk/ndk/27.0.12077973" >> $GITHUB_ENV
 
       - name: Download minecraft.apk from release v1.0-base
         env:
