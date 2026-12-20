@@ -104,7 +104,7 @@ jobs:
             echo "ERROR: d8 not found" >&2
             exit 1
           fi
-          "$D8" --release --output build/dex build/java/*.class
+          find build/java -name '*.class' -print0 | xargs -0 "$D8" --release --output build/dex
 
       - name: Decompile minecraft.apk with apktool
         run: |
